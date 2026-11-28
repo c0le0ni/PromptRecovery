@@ -29,6 +29,25 @@ namespace PromptRecovery
             return sb.ToString();
         }
 
+        [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr h);
+        [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] inputs, int size);
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct INPUT { public uint type; public MOUSEINPUT mi; }
+        [StructLayout(LayoutKind.Sequential)]
+        struct MOUSEINPUT { public int dx, dy; public uint mouseData, dwFlags, time; public IntPtr extra; }
+
+        // Windows only lets a process come to the front if it received the last input.
+        // An empty mouse event (no movement, no click) gives us that, without touching the other window's focus.
+        public static bool ForceForeground(IntPtr h)
+        {
+            if (GetForegroundWindow() == h) return true;
+            SendInput(1, new[] { new INPUT { type = 0 } }, Marshal.SizeOf<INPUT>());
+            BringWindowToTop(h);
+            SetForegroundWindow(h);
+            return GetForegroundWindow() == h;
+        }
+
         public static uint WindowPid(IntPtr h)
         {
             GetWindowThreadProcessId(h, out var pid);

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PromptRecovery</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-history"/></svg></span>
+        <span class="wordmark">PromptRecovery</span>
+      </div>
+
+      <label class="search">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Buscar nos prompts e no que você copiou">
+        <kbd class="search-kbd">Ctrl F</kbd>
+      </label>
+
+      <div class="top-actions">
+        <button class="status" id="status" type="button" title="Pausar ou continuar a captura">
+          <span class="dot"></span><span id="statusText">Guardando</span>
+        </button>
+        <button class="icon-btn" id="btnSettings" type="button" title="Ajustes" aria-label="Ajustes">
+          <svg viewBox="0 0 24 24"><use href="#i-settings"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="body">
+      <aside class="side">
+        <div class="tabs" role="tablist">
+          <button role="tab" data-tab="prompts" class="tab on" type="button">Prompts <span class="count" id="cPrompts">0</span></button>
+          <button role="tab" data-tab="clips" class="tab" type="button">Copiados <span class="count" id="cClips">0</span></button>
+        </div>
+        <div class="list-wrap">
+          <div class="list" id="list" tabindex="0" role="listbox" aria-label="Itens guardados"></div>
+          <div class="fade" id="fade" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="g"></i></div>
+        </div>
+      </aside>
+
+      <main class="detail" id="detail"></main>
+    </div>
+
+    <footer class="foot">
+      <div class="keys">
+        <span><kbd>↵</kbd> cola no app</span>
+        <span><kbd>Shift ↵</kbd> copia</span>
+        <span><kbd>Alt ← →</kbd> versões</span>
+        <span><kbd>Ctrl P</kbd> fixa</span>
+        <span><kbd>Esc</kbd> fecha</span>
+      </div>
+      <div class="last" id="last"></div>
+    </footer>
+  </div>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <section class="sheet" id="sheet" hidden aria-label="Ajustes">
+    <div class="sheet-head">
+      <h2>Ajustes</h2>
+      <button class="icon-btn" id="btnClose" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="group">
+        <label class="row">
+          <span><b>Guardar o que você copia</b><small>Texto, imagens e arquivos do Ctrl+C. Respeita gerenciadores de senha.</small></span>
+          <input type="checkbox" class="switch" data-setting="captureClipboard">
+        </label>
+        <label class="row">
+          <span><b>Apagar tudo ao desligar o PC</b><small>Igual ao Win+V. Os itens fixados ficam.</small></span>
+          <input type="checkbox" class="switch" data-setting="wipeOnShutdown">
+        </label>
+        <label class="row">
+          <span><b>Iniciar com o Windows</b><small>Abre escondido, perto do relógio.</small></span>
+          <input type="checkbox" class="switch" data-setting="startup">
+        </label>
+        <div class="row">
+          <span><b>Tema</b></span>
+          <div class="seg" id="theme">
+            <button type="button" data-theme="dark"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg>Escuro</button>
+            <button type="button" data-theme="light"><svg viewBox="0 0 24 24"><use href="#i-sun"/></svg>Claro</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="group">
+        <button class="row link" type="button" id="btnApps">
+          <span><b>Apps, navegadores e terminais</b><small>Abre o settings.json. Salvou, já vale.</small></span>
+          <svg class="chev" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+        </button>
+        <button class="row link" type="button" id="btnData">
+          <span><b>Pasta dos dados</b><small>Tudo criptografado com a sua conta do Windows.</small></span>
+          <svg class="chev" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+        </button>
+        <button class="row link danger" type="button" id="btnClear">
+          <span><b id="clearLabel">Limpar histórico</b><small id="clearHint">Os itens fixados ficam.</small></span>
+          <svg class="chev" viewBox="0 0 24 24"><use href="#i-delete"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <span>PromptRecovery <span id="ver"></span> · roda só no seu PC</span>
+      <a href="https://coleoni.com" id="credit">feito por Coleoni</a>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="sprite"></defs></svg>
+
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

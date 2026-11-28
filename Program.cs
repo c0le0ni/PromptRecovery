@@ -14,6 +14,13 @@ namespace PromptRecovery
                 Environment.Exit(SelfTest.Run(args[1]));
                 return;
             }
+            if (args.Length >= 2 && args[0] == "--make-icon")
+            {
+                // Regenerates assets/app.ico and assets/logo.png from the mark in Brand.cs.
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(args[1], "app.ico"), Brand.Ico(false, 16, 20, 24, 32, 40, 48, 64, 256));
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(args[1], "logo.png"), Brand.Png(256));
+                return;
+            }
             if (args.Length >= 2 && args[0] == "--dump")
             {
                 // Diagnostics: summary of what is stored (no full text).
@@ -28,7 +35,23 @@ namespace PromptRecovery
                 return;
             }
 
+            if (args.Length >= 2 && args[0] == "--shot")
+            {
+                MainForm.ShotFile = args[1];
+                MainForm.ShotJs = args.Length >= 3 ? args[2] : null;
+            }
+            if (args.Length >= 1 && args[0] == "--seed-demo")
+            {
+                var st = new Store(Settings.Load());
+                st.Load();
+                Demo.Seed(st);
+                return;
+            }
+
+            // Another data folder (PROMPTRECOVERY_HOME) = another instance, so a demo never touches the real one.
             string user = Environment.UserName;
+            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PROMPTRECOVERY_HOME")))
+                user += "." + Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(Settings.Dir.ToLowerInvariant()))).Substring(0, 8);
             using var mutex = new Mutex(true, "PromptRecovery.Single." + user, out bool first);
             var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, "PromptRecovery.Show." + user);
             if (!first)
@@ -37,6 +60,7 @@ namespace PromptRecovery
                 return;
             }
 
+            TrayApp.StartPaused = args.Contains("--paused");
             System.Windows.Forms.Application.SetHighDpiMode(System.Windows.Forms.HighDpiMode.PerMonitorV2);
             System.Windows.Forms.Application.EnableVisualStyles();
             System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);

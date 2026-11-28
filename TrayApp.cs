@@ -47,6 +47,7 @@ namespace PromptRecovery
         FileSystemWatcher _watcher;
         long _ignoreClipUntil;
         public string HotkeyText = "";
+        public static bool StartPaused; // --paused
         public readonly Icon IconOn, IconPaused;
         ToolStripMenuItem _miPause, _miWipe, _miStartup, _miClip;
 
@@ -59,11 +60,12 @@ namespace PromptRecovery
             Store.Load();
             Capture = new Capture(Store);
 
-            IconOn = MakeIcon(Color.FromArgb(217, 119, 6));
-            IconPaused = MakeIcon(Color.Gray);
+            IconOn = TrayIcon(false);
+            IconPaused = TrayIcon(true);
 
             _form = new MainForm(this);
             _ = _form.Handle;
+            _ = _form.InitAsync();
 
             _msg = new MessageWindow();
             _msg.Hotkey += ShowMain;
@@ -93,7 +95,9 @@ namespace PromptRecovery
             }) { IsBackground = true };
             t.Start();
 
-            Capture.Start();
+            // Screenshot mode (--shot) records nothing: only shows the data already in the folder.
+            if (PromptRecovery.MainForm.ShotFile == null) Capture.Start();
+            if (StartPaused) SetPaused(true);
 
             if (startHidden)
                 _tray.ShowBalloonTip(3000, "PromptRecovery está guardando", "Abra com " + HotkeyText + " ou clicando no ícone.", ToolTipIcon.Info);
@@ -109,6 +113,7 @@ namespace PromptRecovery
                 HotkeyText = "Ctrl+Alt+V";
             else
                 HotkeyText = "(atalho ocupado, use o ícone)";
+            Settings.Log("hotkey " + HotkeyText);
         }
 
         ContextMenuStrip BuildMenu()
@@ -164,20 +169,20 @@ namespace PromptRecovery
                 Store.ClearUnpinned();
         }
 
-        static bool IsStartup()
+        public static bool IsStartup()
         {
             using var k = Registry.CurrentUser.OpenSubKey(RunKey);
             return k?.GetValue("PromptRecovery") != null;
         }
 
-        static void SetStartup(bool on)
+        public static void SetStartup(bool on)
         {
             using var k = Registry.CurrentUser.CreateSubKey(RunKey);
             if (on) k.SetValue("PromptRecovery", "\"" + Environment.ProcessPath + "\" --tray");
             else k.DeleteValue("PromptRecovery", false);
         }
 
-        void OpenSettings()
+        public void OpenSettings()
         {
             S.Save();
             Process.Start(new ProcessStartInfo("notepad.exe", "\"" + Settings.FilePath + "\"") { UseShellExecute = true });
@@ -197,6 +202,7 @@ namespace PromptRecovery
                     S.CaptureAllBrowserTabs = n.CaptureAllBrowserTabs; S.Terminals = n.Terminals; S.MinChars = n.MinChars;
                     S.PollMs = n.PollMs; S.CaptureClipboard = n.CaptureClipboard; S.WipeOnShutdown = n.WipeOnShutdown;
                     S.MaxPrompts = n.MaxPrompts; S.MaxClips = n.MaxClips; S.MaxImages = n.MaxImages; S.Debug = n.Debug;
+                    S.Theme = n.Theme;
                     RefreshMenu();
                 };
                 _watcher.Changed += (s, e) => { try { _form.BeginInvoke(new Action(() => { debounce.Stop(); debounce.Start(); })); } catch { } };
@@ -226,7 +232,7 @@ namespace PromptRecovery
 
         void OnClipboard()
         {
-            if (!S.CaptureClipboard || Capture.Paused) return;
+            if (!S.CaptureClipboard || Capture.Paused || PromptRecovery.MainForm.ShotFile != null) return;
             if (Environment.TickCount64 < _ignoreClipUntil) return;
             for (int attempt = 0; attempt < 4; attempt++)
             {
@@ -326,31 +332,23 @@ namespace PromptRecovery
         public void PasteInto(IntPtr target)
         {
             if (target == IntPtr.Zero || !Native.IsWindow(target)) return;
-            Native.SetForegroundWindow(target);
+            bool okFg = Native.SetForegroundWindow(target);
+            Settings.Log($"paste into {target} setFg={okFg}");
             var t = new System.Windows.Forms.Timer { Interval = 150 };
             t.Tick += (s, e) =>
             {
                 t.Stop(); t.Dispose();
-                if (Native.GetForegroundWindow() == target) SendKeys.SendWait("^v");
+                bool front = Native.GetForegroundWindow() == target;
+                Settings.Log("paste ctrl+v sent=" + front);
+                if (front) SendKeys.SendWait("^v");
             };
             t.Start();
         }
 
-        static Icon MakeIcon(Color color)
+        static Icon TrayIcon(bool paused)
         {
-            var bmp = new Bitmap(32, 32);
-            using (var g = Graphics.FromImage(bmp))
-            {
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-                g.Clear(Color.Transparent);
-                using var b = new SolidBrush(color);
-                g.FillEllipse(b, 1, 1, 30, 30);
-                using var f = new Font("Segoe UI", 15, FontStyle.Bold, GraphicsUnit.Pixel);
-                var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                g.DrawString("P", f, Brushes.White, new RectangleF(0, 0, 32, 32), sf);
-            }
-            return Icon.FromHandle(bmp.GetHicon());
+            using var ms = new MemoryStream(Brand.Ico(paused, 16, 20, 24, 32, 40, 48));
+            return new Icon(ms, SystemInformation.SmallIconSize);
         }
     }
 }

@@ -365,6 +365,12 @@ namespace PromptRecovery
             }
         }
 
+        public void Seed(IEnumerable<PromptSeg> ps, IEnumerable<ClipItem> cs)
+        {
+            lock (_l) { _d.Prompts.AddRange(ps); _d.Clips.AddRange(cs); Changed(); }
+            Save(true);
+        }
+
         public (int prompts, int clips) Counts()
         {
             lock (_l) return (_d.Prompts.Count, _d.Clips.Count);

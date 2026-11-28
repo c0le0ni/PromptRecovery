@@ -42,14 +42,27 @@ namespace PromptRecovery
         // true = erases everything (except pinned items) when Windows shuts down or restarts, like Win+V.
         public bool WipeOnShutdown { get; set; } = true;
 
+        // "dark" (default) or "light".
+        public string Theme { get; set; } = "dark";
+
         public bool Debug { get; set; } = false;
 
         public int MaxPrompts { get; set; } = 3000;
         public int MaxClips { get; set; } = 1500;
         public int MaxImages { get; set; } = 80;
 
-        public static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PromptRecovery");
+        // PROMPTRECOVERY_HOME switches the data folder (demo, tests, portable use).
+        public static string Dir => Environment.GetEnvironmentVariable("PROMPTRECOVERY_HOME") is { Length: > 0 } h
+            ? h : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PromptRecovery");
         public static string FilePath => Path.Combine(Dir, "settings.json");
+
+        // Window/shortcut diagnostics in debug.log (only with "Debug": true). Never receives typed text.
+        public static bool DebugOn;
+        public static void Log(string msg)
+        {
+            if (!DebugOn) return;
+            try { File.AppendAllText(Path.Combine(Dir, "debug.log"), DateTime.Now.ToString("HH:mm:ss.fff ") + "[ui] " + msg + "\n"); } catch { }
+        }
 
         static readonly JsonSerializerOptions Opts = new() { WriteIndented = true };
 
@@ -68,6 +81,7 @@ namespace PromptRecovery
                 s.Save();
             }
             s.Normalize();
+            DebugOn = s.Debug;
             return s;
         }
 
