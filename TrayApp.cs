@@ -100,7 +100,7 @@ namespace PromptRecovery
             if (StartPaused) SetPaused(true);
 
             if (startHidden)
-                _tray.ShowBalloonTip(3000, "PromptRecovery está guardando", "Abra com " + HotkeyText + " ou clicando no ícone.", ToolTipIcon.Info);
+                _tray.ShowBalloonTip(3000, "PromptRecovery is recording", "Open it with " + HotkeyText + " or by clicking the icon.", ToolTipIcon.Info);
             else
                 ShowMain();
         }
@@ -112,34 +112,34 @@ namespace PromptRecovery
             else if (Native.RegisterHotKey(_msg.Handle, 1, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, (uint)Keys.V))
                 HotkeyText = "Ctrl+Alt+V";
             else
-                HotkeyText = "(atalho ocupado, use o ícone)";
+                HotkeyText = "(shortcut taken, use the icon)";
             Settings.Log("hotkey " + HotkeyText);
         }
 
         ContextMenuStrip BuildMenu()
         {
             var m = new ContextMenuStrip();
-            m.Items.Add("Abrir  (" + HotkeyText + ")", null, (s, e) => ShowMain());
-            _miPause = new ToolStripMenuItem("Pausar captura", null, (s, e) => SetPaused(!Capture.Paused));
+            m.Items.Add("Open  (" + HotkeyText + ")", null, (s, e) => ShowMain());
+            _miPause = new ToolStripMenuItem("Pause capture", null, (s, e) => SetPaused(!Capture.Paused));
             m.Items.Add(_miPause);
             m.Items.Add(new ToolStripSeparator());
-            _miClip = new ToolStripMenuItem("Guardar área de transferência (Ctrl+C)", null, (s, e) =>
+            _miClip = new ToolStripMenuItem("Save clipboard (Ctrl+C)", null, (s, e) =>
             {
                 S.CaptureClipboard = !S.CaptureClipboard; S.Save(); RefreshMenu();
             });
             m.Items.Add(_miClip);
-            _miWipe = new ToolStripMenuItem("Apagar tudo ao desligar o PC (mantém fixados)", null, (s, e) =>
+            _miWipe = new ToolStripMenuItem("Clear everything on shutdown (keeps pinned)", null, (s, e) =>
             {
                 S.WipeOnShutdown = !S.WipeOnShutdown; S.Save(); RefreshMenu();
             });
             m.Items.Add(_miWipe);
-            _miStartup = new ToolStripMenuItem("Iniciar com o Windows", null, (s, e) => SetStartup(!IsStartup()));
+            _miStartup = new ToolStripMenuItem("Start with Windows", null, (s, e) => SetStartup(!IsStartup()));
             m.Items.Add(_miStartup);
-            m.Items.Add("Configurações (apps, navegadores, terminais)...", null, (s, e) => OpenSettings());
-            m.Items.Add("Abrir pasta dos dados", null, (s, e) => Process.Start("explorer.exe", Settings.Dir));
+            m.Items.Add("Settings (apps, browsers, terminals)...", null, (s, e) => OpenSettings());
+            m.Items.Add("Open data folder", null, (s, e) => Process.Start("explorer.exe", Settings.Dir));
             m.Items.Add(new ToolStripSeparator());
-            m.Items.Add("Limpar histórico (mantém fixados)...", null, (s, e) => ClearAll());
-            m.Items.Add("Sair", null, (s, e) => Quit());
+            m.Items.Add("Clear history (keeps pinned)...", null, (s, e) => ClearAll());
+            m.Items.Add("Quit", null, (s, e) => Quit());
             m.Opening += (s, e) => RefreshMenu();
             RefreshMenu();
             return m;
@@ -158,13 +158,13 @@ namespace PromptRecovery
         {
             Capture.Paused = p;
             _tray.Icon = p ? IconPaused : IconOn;
-            _tray.Text = p ? "PromptRecovery (pausado)" : "PromptRecovery";
+            _tray.Text = p ? "PromptRecovery (paused)" : "PromptRecovery";
             RefreshMenu();
         }
 
         public void ClearAll()
         {
-            if (MessageBox.Show("Apagar todo o histórico de prompts e da área de transferência?\nOs itens fixados ficam.",
+            if (MessageBox.Show("Clear all prompt and clipboard history?\nPinned items stay.",
                     "PromptRecovery", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
                 Store.ClearUnpinned();
         }

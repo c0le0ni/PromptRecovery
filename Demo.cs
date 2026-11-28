@@ -23,45 +23,45 @@ namespace PromptRecovery
                 return p;
             }
 
-            const string checkout = "Refatora o checkout pra usar o Asaas no lugar do Stripe.\n\n" +
-                "- Mantém a assinatura mensal e o plano anual com 2 meses grátis\n" +
-                "- Gera boleto e Pix na mesma tela, com o QR Code e o copia e cola\n" +
-                "- Trata o webhook de pagamento confirmado e o de estorno\n" +
-                "- Se o Pix expirar, mostra um botão pra gerar outro sem sair da página";
+            const string checkout = "Refactor the checkout to use Paddle instead of Stripe.\n\n" +
+                "- Keep the monthly plan and the yearly plan with 2 months free\n" +
+                "- Show card, PayPal and Apple Pay on the same screen\n" +
+                "- Handle the payment succeeded and refund webhooks\n" +
+                "- If a payment fails, show a retry button without leaving the page";
             const string checkoutFull = checkout +
-                "\n- Guarda o id do cliente do Asaas no usuário, pra não criar duplicado\n\n" +
-                "Antes de mexer, me mostra o plano e quais arquivos vão mudar. Não apaga o código do Stripe ainda, deixa atrás de uma flag.";
+                "\n- Store the Paddle customer id on the user, so we never create duplicates\n\n" +
+                "Before touching anything, show me the plan and which files will change. Don't delete the Stripe code yet, keep it behind a flag.";
 
             var prompts = new List<PromptSeg>
             {
                 P("Claude", "Claude", 14, false,
-                    "Refatora o checkout pra usar o Asaas no lugar do Stripe.",
-                    checkout.Substring(0, checkout.IndexOf("- Trata", StringComparison.Ordinal)).TrimEnd(),
+                    "Refactor the checkout to use Paddle instead of Stripe.",
+                    checkout.Substring(0, checkout.IndexOf("- Handle", StringComparison.Ordinal)).TrimEnd(),
                     checkout,
                     checkoutFull,
                     checkoutFull.Substring(0, 120)),
                 P("Terminal", "Claude Code", 38, false,
-                    "o build do CI quebrou depois do merge da branch de pagamentos. olha o log, acha a causa e corrige sem mexer no tsconfig nem desligar regra do eslint"),
-                P("Cursor", "useCart.ts — loja", 75, false,
-                    "Cria os testes do hook useCart com Vitest: adicionar item, remover, mudar quantidade, aplicar cupom de 10% e frete grátis acima de R$ 199. Usa os mocks que já existem em __mocks__/api.ts.",
-                    "Cria os testes do hook useCart com Vitest: adicionar item, remover, mudar quantidade, aplicar cupom de 10% e frete grátis acima de R$ 199. Usa os mocks que já existem em __mocks__/api.ts. Cobre também o carrinho vazio e o cupom vencido."),
+                    "CI broke after merging the payments branch. read the log, find the cause and fix it without touching tsconfig or turning off eslint rules"),
+                P("Cursor", "useCart.ts — shop", 75, false,
+                    "Write tests for the useCart hook with Vitest: add item, remove, change quantity, apply a 10% coupon and free shipping over $199. Use the mocks that already exist in __mocks__/api.ts.",
+                    "Write tests for the useCart hook with Vitest: add item, remove, change quantity, apply a 10% coupon and free shipping over $199. Use the mocks that already exist in __mocks__/api.ts. Also cover the empty cart and an expired coupon."),
                 P("ChatGPT", "ChatGPT", 160, false,
-                    "Me explica a diferença entre useEffect e useLayoutEffect com um exemplo de tooltip que mede a posição do botão antes de pintar a tela. Curto, com código."),
+                    "Explain the difference between useEffect and useLayoutEffect with a tooltip example that measures the button position before the browser paints. Short, with code."),
                 P("Chrome", "Lovable — Editor", 60 * 26, false,
-                    "Na landing, troca o hero por uma frase só: \"Sua obra no controle, sem planilha\". Tira o carrossel, deixa um print grande do app e um botão \"Testar grátis\". Mobile primeiro."),
+                    "On the landing page, replace the hero with a single line: \"Your build site under control, no spreadsheets\". Remove the carousel, keep one big app screenshot and a \"Try it free\" button. Mobile first."),
                 P("Claude", "Claude", 60 * 27, true,
-                    "Você é revisor de código sênior. Para cada arquivo do diff: 1) bugs que quebram em produção, 2) segurança, 3) o que dá pra simplificar. Responda em português, direto, só o que importa, com o trecho e a correção sugerida."),
+                    "You are a senior code reviewer. For each file in the diff: 1) bugs that break in production, 2) security, 3) what can be simplified. Be direct, only what matters, with the snippet and the suggested fix."),
                 P("Gemini", "Gemini", 60 * 50, false,
-                    "Resume esse artigo sobre filas com Redis em 5 pontos e diz quando NÃO usar BullMQ."),
+                    "Summarize this article about Redis queues in 5 points and tell me when NOT to use BullMQ."),
             };
 
             var clips = new List<ClipItem>
             {
-                new() { Time = Ago(3), Kind = "text", App = "Code", Text = "export async function criarCobranca(cliente: Cliente, valor: number) {\n  const res = await asaas.post('/payments', {\n    customer: cliente.asaasId,\n    billingType: 'PIX',\n    value: valor,\n    dueDate: hoje(),\n  });\n  return res.data;\n}" },
-                new() { Time = Ago(9), Kind = "text", App = "Chrome", Text = "https://docs.asaas.com/reference/criar-nova-cobranca" },
+                new() { Time = Ago(3), Kind = "text", App = "Code", Text = "export async function createCharge(customer: Customer, amount: number) {\n  const res = await paddle.post('/transactions', {\n    customer_id: customer.paddleId,\n    items: [{ price_id: PRICE_MONTHLY, quantity: 1 }],\n    currency_code: 'USD',\n  });\n  return res.data;\n}" },
+                new() { Time = Ago(9), Kind = "text", App = "Chrome", Text = "https://developer.paddle.com/api-reference/transactions/create-transaction" },
                 new() { Time = Ago(22), Kind = "image", App = "SnippingTool", Png = Brand.Png(320), W = 320, H = 320 },
-                new() { Time = Ago(41), Kind = "files", App = "Explorer", Files = new List<string> { @"C:\Projetos\loja\docs\checkout-fluxo.png", @"C:\Projetos\loja\docs\webhooks.md" } },
-                new() { Time = Ago(60 * 25), Kind = "text", App = "Slack", Text = "Pessoal, o deploy de hoje vai às 18h. Quem tiver PR aberto de pagamentos, me chama antes." },
+                new() { Time = Ago(41), Kind = "files", App = "Explorer", Files = new List<string> { @"C:\Projects\shop\docs\checkout-flow.png", @"C:\Projects\shop\docs\webhooks.md" } },
+                new() { Time = Ago(60 * 25), Kind = "text", App = "Slack", Text = "Heads up: today's deploy goes out at 6pm. If you have an open payments PR, ping me before that." },
             };
             foreach (var c in clips) c.Hash = c.Kind + ":" + c.Id;
 

@@ -22,7 +22,8 @@ namespace PromptRecovery
         DateTime _procsReset = DateTime.Now;
         long _lastTerminalRead;
 
-        static readonly Regex Sensitive = new(@"pass|senha|passwd|token|secret|segredo|api.?key|chave|otp|2fa|cvv|cart[aã]o|card.?number|pin\b", RegexOptions.IgnoreCase);
+        // Field names that mean "secret", in English and Portuguese: those fields are never read.
+        static readonly Regex Sensitive =new(@"pass|senha|passwd|token|secret|segredo|api.?key|chave|otp|2fa|cvv|cart[aã]o|card.?number|pin\b", RegexOptions.IgnoreCase);
 
         static readonly Dictionary<string, string> Friendly = new()
         {

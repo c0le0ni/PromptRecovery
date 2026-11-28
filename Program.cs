@@ -28,9 +28,9 @@ namespace PromptRecovery
                 st.Load();
                 var sb = new System.Text.StringBuilder();
                 foreach (var r in st.PromptRows())
-                    sb.AppendLine($"PROMPT [{r.App}] versoes={r.Count} len={r.Best.Length} | {(r.Best.Length > 60 ? r.Best.Substring(0, 60) : r.Best).Replace("\n", " ")}");
+                    sb.AppendLine($"PROMPT [{r.App}] versions={r.Count} len={r.Best.Length} | {(r.Best.Length > 60 ? r.Best.Substring(0, 60) : r.Best).Replace("\n", " ")}");
                 foreach (var c in st.ClipRows())
-                    sb.AppendLine($"CLIP [{c.Kind}] de {c.App}");
+                    sb.AppendLine($"CLIP [{c.Kind}] from {c.App}");
                 System.IO.File.WriteAllText(args[1], sb.ToString());
                 return;
             }

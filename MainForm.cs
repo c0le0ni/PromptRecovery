@@ -73,8 +73,8 @@ namespace PromptRecovery
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Não consegui abrir a interface (WebView2).\n\n" + ex.Message +
-                    "\n\nInstale o \"Microsoft Edge WebView2 Runtime\" e abra o PromptRecovery de novo.",
+                MessageBox.Show("Could not open the interface (WebView2).\n\n" + ex.Message +
+                    "\n\nInstall the \"Microsoft Edge WebView2 Runtime\" and open PromptRecovery again.",
                     "PromptRecovery", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -197,7 +197,7 @@ namespace PromptRecovery
                     else if (!string.IsNullOrEmpty(id)) { var c = _s.GetClip(id); if (c != null) _app.PutOnClipboard(c); }
                     else break;
                     if (cmd == "paste" && PrevWindow != IntPtr.Zero && Native.IsWindow(PrevWindow)) { Hide(); _app.PasteInto(PrevWindow); }
-                    else Post(new { type = "toast", text = cmd == "paste" ? "Copiado. Cole com Ctrl+V onde quiser." : "Copiado" });
+                    else Post(new { type = "toast", text = cmd == "paste" ? "Copied. Paste it anywhere with Ctrl+V." : "Copied" });
                     break;
                 case "pin": _s.TogglePin(id); Push(true); break;
                 case "delete": _s.Delete(id); Push(true); break;

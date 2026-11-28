@@ -4,173 +4,173 @@
 
 # PromptRecovery
 
-**O Win+V dos prompts.** Guarda tudo o que você escreve nos apps de IA, separado prompt por prompt,
-pra você nunca mais perder aquele texto longo que sumiu da caixa de digitar.
+**Win+V for your prompts.** Keeps everything you type in AI apps, split prompt by prompt,
+so you never lose that long text that vanished from the input box again.
 
-Windows 10 e 11 · roda só no seu PC · nada vai pra internet
+Windows 10 and 11 · runs only on your PC · nothing leaves your machine
 
 </div>
 
 <br>
 
-![PromptRecovery: lista de prompts à esquerda e o prompt aberto à direita, com as versões](docs/main.png)
+![PromptRecovery: prompt list on the left, the open prompt with its versions on the right](docs/main.png)
 
-## Por que existe
+## Why it exists
 
-Você escreve um prompt enorme no Claude, troca de sessão, manda outra coisa, e quando volta ele não está mais lá.
-Não foi enviado, não está no Ctrl+V, não está em lugar nenhum.
+You write a huge prompt in Claude, switch sessions, send something else, and when you come back it's gone.
+It was never sent, it's not in Ctrl+V, it's nowhere.
 
-O PromptRecovery fica perto do relógio guardando o que você digita nos apps de IA.
-Quando acontecer de novo, você aperta **Ctrl+Alt+V**, acha o prompt e aperta **Enter**: ele volta colado no app em que você estava.
+PromptRecovery sits next to the clock and keeps what you type in AI apps.
+Next time it happens, press **Ctrl+Alt+V**, find the prompt and press **Enter**: it's pasted back into the app you were in.
 
-## O que ele faz
+## What it does
 
-- **Separa os prompts sozinho.** Um prompt é tudo o que você escreveu num campo até ele esvaziar (porque você enviou, recortou ou apagou)
-  ou até você trocar o texto inteiro. Não é um log de teclas: é a lista dos textos que você realmente escreveu.
-- **Guarda as versões.** Escreveu, apagou metade, reescreveu? Cada etapa fica salva, e você navega com **Alt+← / Alt+→**.
-  Se você segurou o backspace até apagar tudo, ele sugere o texto de antes de você começar a apagar.
-- **Não duplica.** Trocou de sessão e voltou pro rascunho antigo? Ele continua o mesmo item.
-- **Guarda o Ctrl+C.** Texto, imagens e arquivos, numa aba separada, por muito mais tempo que o Win+V.
-- **Cola de volta.** Enter cola no app em que você estava. Shift+Enter só copia. Dá pra editar ou selecionar um trecho antes.
-- **Busca em tudo**, sem ligar pra acento, com o trecho encontrado em destaque.
-- **Mostra de onde veio.** Cada item tem o ícone do app, tirado do próprio `.exe` instalado. Quando o prompt foi escrito numa aba
-  do navegador ou no terminal, aparece o logo do serviço (Claude, ChatGPT, Gemini, Lovable, Claude Code…) e "via Chrome", "via Terminal".
+- **Splits prompts on its own.** A prompt is everything you wrote in a field until it was emptied (because you sent it, cut it or deleted it)
+  or until you replaced the whole text. It's not a keystroke log: it's the list of texts you actually wrote.
+- **Keeps versions.** Wrote, deleted half, rewrote? Every step is saved, and you move between them with **Alt+← / Alt+→**.
+  If you held backspace until everything was gone, it suggests the text from before you started deleting.
+- **No duplicates.** Switched sessions and came back to an old draft? It continues the same item.
+- **Keeps your Ctrl+C.** Text, images and files, in a separate tab, for much longer than Win+V.
+- **Pastes it back.** Enter pastes into the app you were in. Shift+Enter just copies. You can edit or select a part first.
+- **Searches everything**, accent-insensitive, with the match highlighted.
+- **Shows where it came from.** Each item has the app's icon, taken from its installed `.exe`. When the prompt was written in a browser tab
+  or a terminal, you get the service's logo (Claude, ChatGPT, Gemini, Lovable, Claude Code…) and "via Chrome", "via Terminal".
 
-## Onde ele lê
+## Where it reads
 
 | | |
 |---|---|
 | **Apps** | Claude, ChatGPT, Codex, Cursor, Windsurf, VS Code, Antigravity, Kiro, Trae, Zed, Perplexity, Copilot, LM Studio… |
-| **Navegadores** | Só as abas com Claude, ChatGPT, Gemini, Lovable, Bolt, v0, Replit, AI Studio, Perplexity e outras no título |
-| **Terminais** | Só a caixa de digitar do Claude Code e de CLIs parecidas (o texto entre as duas linhas `────`) |
-| **Área de transferência** | Texto, imagens e arquivos (o caminho deles) |
+| **Browsers** | Only tabs with Claude, ChatGPT, Gemini, Lovable, Bolt, v0, Replit, AI Studio, Perplexity and others in the title |
+| **Terminals** | Only the input box of Claude Code and similar CLIs (the text between the two `────` lines) |
+| **Clipboard** | Text, images and files (their paths) |
 
-A lista é sua: dá pra tirar ou pôr apps nos ajustes.
+The list is yours: add or remove apps in Settings.
 
-## Privacidade
+## Privacy
 
-Um app que lê o que você digita precisa merecer confiança. Por isso:
+An app that reads what you type has to earn your trust. So:
 
-- **Tudo fica no seu PC.** Não tem servidor, conta, telemetria nem atualização automática. A interface é carregada de dentro do `.exe`, sem CDN.
-- **Criptografado.** O histórico fica em `%LOCALAPPDATA%\PromptRecovery\store.dat`, comprimido e criptografado com a sua conta do Windows (DPAPI).
-  Outro usuário do PC, ou alguém que copie o arquivo, não consegue ler.
-- **Não é keylogger.** Ele não grava teclas. Ele lê o texto do campo em foco pela API de acessibilidade do Windows (UI Automation), e só nos apps da lista.
-- **Ignora senhas.** Campos de senha e campos com nome de senha, token, chave, cartão, código 2FA etc. são pulados.
-  Cópias de gerenciadores de senha (que se marcam como "fora do histórico") também.
-- **Apaga ao desligar.** Por padrão, igual ao Win+V: quando o PC desliga ou reinicia, apaga tudo menos o que você fixou.
-- **Pausa com um clique.** O botão "Guardando", no topo, para a captura na hora.
+- **Everything stays on your PC.** No server, no account, no telemetry, no auto-update. The interface loads from inside the `.exe`, no CDN.
+- **Encrypted.** History lives in `%LOCALAPPDATA%\PromptRecovery\store.dat`, compressed and encrypted with your Windows account (DPAPI).
+  Another user on the PC, or someone who copies the file, can't read it.
+- **Not a keylogger.** It doesn't record keystrokes. It reads the text of the focused field through Windows accessibility (UI Automation), and only in the apps on the list.
+- **Skips secrets.** Password fields, and fields named like password, token, key, card, 2FA code and so on, are skipped.
+  Copies from password managers (which mark themselves as "exclude from history") too.
+- **Clears on shutdown.** By default, like Win+V: when the PC shuts down or restarts, everything except what you pinned is erased.
+- **Pause in one click.** The "Recording" button at the top stops capture right away.
 
-## Atalhos
+## Shortcuts
 
-| Tecla | O que faz |
+| Key | What it does |
 |---|---|
-| **Ctrl+Alt+V** | Abre de qualquer lugar (ou Win+Shift+V, se estiver livre no seu PC) |
-| **Digitar** | Busca |
-| **↑ ↓** | Escolhe o item |
-| **Enter** | Cola no app em que você estava |
-| **Shift+Enter** | Só copia |
-| **Alt+← / Alt+→** | Versão anterior / próxima |
-| **Ctrl+P** | Fixa (não some ao desligar) |
-| **Del** | Apaga o item |
-| **Ctrl+1 / Ctrl+2** ou **Ctrl+Tab** | Prompts / Copiados |
-| **Esc** | Limpa a busca, depois fecha |
+| **Ctrl+Alt+V** | Opens from anywhere (or Win+Shift+V, if it's free on your PC) |
+| **Type** | Search |
+| **↑ ↓** | Pick an item |
+| **Enter** | Paste into the app you were in |
+| **Shift+Enter** | Copy only |
+| **Alt+← / Alt+→** | Previous / next version |
+| **Ctrl+P** | Pin (survives shutdown) |
+| **Del** | Delete the item |
+| **Ctrl+1 / Ctrl+2** or **Ctrl+Tab** | Prompts / Copied |
+| **Esc** | Clears the search, then closes |
 
 <table>
   <tr>
-    <td><img src="docs/search.png" alt="Busca com o trecho encontrado em destaque"></td>
-    <td><img src="docs/clips.png" alt="Aba Copiados com texto, link, imagem e arquivos"></td>
+    <td><img src="docs/search.png" alt="Search with the match highlighted"></td>
+    <td><img src="docs/clips.png" alt="Copied tab with text, a link, an image and files"></td>
   </tr>
   <tr>
-    <td><img src="docs/light.png" alt="Tema claro"></td>
-    <td><img src="docs/settings.png" alt="Ajustes"></td>
+    <td><img src="docs/light.png" alt="Light theme"></td>
+    <td><img src="docs/settings.png" alt="Settings"></td>
   </tr>
 </table>
 
-## Instalar
+## Install
 
-Precisa do [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0) e do WebView2, que já vem no Windows 11
-(no Windows 10, instale o [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)).
+Requires the [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0) and WebView2, which ships with Windows 11
+(on Windows 10, install the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)).
 
-1. Baixe o `PromptRecovery.exe` em [Releases](../../releases), ou compile (veja abaixo).
-2. Coloque numa pasta fixa, por exemplo `C:\Ferramentas\PromptRecovery\`, e abra.
-3. Nos ajustes (a engrenagem), ligue **Iniciar com o Windows**.
+1. Download `PromptRecovery.exe` from [Releases](../../releases), or build it (see below).
+2. Put it in a permanent folder, for example `C:\Tools\PromptRecovery\`, and run it.
+3. In Settings (the gear), turn on **Start with Windows**.
 
-Ele fica no ícone perto do relógio. Clique nele ou aperte Ctrl+Alt+V pra abrir.
+It lives in the tray icon next to the clock. Click it or press Ctrl+Alt+V to open.
 
-## Ajustes avançados
+## Advanced settings
 
-Nos ajustes, **Apps, navegadores e terminais** abre o `settings.json`. Salvou, já vale.
+In Settings, **Apps, browsers and terminals** opens `settings.json`. Save it and it applies right away.
 
-| Campo | O que faz | Padrão |
+| Field | What it does | Default |
 |---|---|---|
-| `Apps` | Nomes de processo (sem `.exe`) que ele lê | lista de apps de IA |
-| `Browsers` | Navegadores | Chrome, Edge, Firefox, Brave, Arc… |
-| `BrowserTitleKeywords` | Palavras que precisam aparecer no título da aba | Claude, ChatGPT, Gemini… |
-| `CaptureAllBrowserTabs` | `true` lê qualquer aba | `false` |
-| `Terminals` | Terminais onde ele procura a caixa do Claude Code | Windows Terminal, PowerShell, WezTerm… |
-| `MinChars` | Tamanho mínimo pra virar prompt | `20` |
-| `CaptureClipboard` | Guardar o Ctrl+C | `true` |
-| `WipeOnShutdown` | Apagar ao desligar (menos os fixados) | `true` |
-| `Theme` | `dark` ou `light` | `dark` |
-| `MaxPrompts` / `MaxClips` / `MaxImages` | Limites do histórico | `3000` / `1500` / `80` |
-| `Debug` | Grava um `debug.log` dizendo o que ele leu, **sem o texto** | `false` |
+| `Apps` | Process names (without `.exe`) it reads | AI apps list |
+| `Browsers` | Browsers | Chrome, Edge, Firefox, Brave, Arc… |
+| `BrowserTitleKeywords` | Words that must appear in the tab title | Claude, ChatGPT, Gemini… |
+| `CaptureAllBrowserTabs` | `true` reads any tab | `false` |
+| `Terminals` | Terminals where it looks for the Claude Code box | Windows Terminal, PowerShell, WezTerm… |
+| `MinChars` | Minimum length to become a prompt | `20` |
+| `CaptureClipboard` | Save Ctrl+C | `true` |
+| `WipeOnShutdown` | Clear on shutdown (except pinned) | `true` |
+| `Theme` | `dark` or `light` | `dark` |
+| `MaxPrompts` / `MaxClips` / `MaxImages` | History limits | `3000` / `1500` / `80` |
+| `Debug` | Writes a `debug.log` of what it read, **without the text** | `false` |
 
-## Compilar
+## Build
 
-Precisa do [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0).
+Requires the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0).
 
 ```powershell
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
 ```
 
-Sai um `dist\PromptRecovery.exe` único, com a interface dentro.
+You get a single `dist\PromptRecovery.exe`, with the interface inside.
 
-### Como o código está organizado
+### Code layout
 
-| Arquivo | O que tem |
+| File | What's in it |
 |---|---|
-| `Capture.cs` | Lê o campo em foco (UI Automation) a cada 400 ms, só nos apps da lista, e a caixa do Claude Code nos terminais |
-| `Store.cs` | Separa em prompts e versões, guarda o Ctrl+C, salva criptografado |
-| `TrayApp.cs` | Ícone, atalho global, área de transferência, colar no app anterior |
-| `MainForm.cs` | Janela que hospeda a interface (WebView2) e conversa com ela por mensagens |
-| `ui/` | A interface: HTML, CSS e JS puros, sem build. Vai embutida no `.exe` |
-| `Brand.cs` | O ícone, desenhado em código |
-| `SelfTest.cs` | Testes da separação de prompts, da leitura do terminal e da criptografia |
+| `Capture.cs` | Reads the focused field (UI Automation) every 400 ms, only in listed apps, and the Claude Code box in terminals |
+| `Store.cs` | Splits into prompts and versions, keeps the clipboard, saves encrypted |
+| `TrayApp.cs` | Tray icon, global shortcut, clipboard, pasting into the previous app |
+| `MainForm.cs` | Window that hosts the interface (WebView2) and talks to it through messages; serves app icons |
+| `ui/` | The interface: plain HTML, CSS and JS, no build step. Embedded in the `.exe` |
+| `Brand.cs` | The app icon, drawn in code |
+| `SelfTest.cs` | Tests for prompt splitting, terminal reading and encryption |
 
-### Testes e modo demo
+### Tests and demo mode
 
 ```powershell
-# testes da lógica (sai com o número de falhas)
-.\dist\PromptRecovery.exe --selftest resultado.txt
+# logic tests (exit code = number of failures)
+.\dist\PromptRecovery.exe --selftest result.txt
 
-# dados de exemplo numa pasta separada, sem tocar no seu histórico
+# sample data in a separate folder, never touching your real history
 $env:PROMPTRECOVERY_HOME = "$env:TEMP\pr-demo"
 .\dist\PromptRecovery.exe --seed-demo
 .\dist\PromptRecovery.exe --paused
 ```
 
-| Opção | O que faz |
+| Option | What it does |
 |---|---|
-| `--tray` | Abre escondido, só no ícone (é como ele inicia com o Windows) |
-| `--paused` | Abre com a captura pausada |
-| `--selftest <arquivo>` | Roda os testes |
-| `--seed-demo` | Cria prompts e cópias de exemplo |
-| `--shot <arquivo.png> [js]` | Abre, roda o JS e salva um print da janela (gera as imagens deste README) |
-| `--make-icon <pasta>` | Gera `app.ico` e `logo.png` |
-| `PROMPTRECOVERY_HOME` | Variável de ambiente que troca a pasta dos dados |
+| `--tray` | Starts hidden, in the tray only (this is how it starts with Windows) |
+| `--paused` | Starts with capture paused |
+| `--selftest <file>` | Runs the tests |
+| `--seed-demo` | Creates sample prompts and copies |
+| `--shot <file.png> [js]` | Opens, runs the JS and saves a screenshot of the window (makes the images in this README) |
+| `--make-icon <folder>` | Writes `app.ico` and `logo.png` |
+| `PROMPTRECOVERY_HOME` | Environment variable that changes the data folder |
 
-## Limites conhecidos
+## Known limits
 
-- Só Windows.
-- Lê apps que expõem o texto pela acessibilidade do Windows. Os apps da lista expõem; um app que não expõe fica de fora (o Ctrl+C dele continua sendo guardado).
-- Nos terminais, entende a caixa do Claude Code e de CLIs que desenham a caixa do mesmo jeito. Um prompt comum de shell não é guardado.
-- Se o app de destino roda como administrador e o PromptRecovery não, o Windows não deixa colar nele. Use Shift+Enter e cole com Ctrl+V.
+- Windows only.
+- Reads apps that expose their text through Windows accessibility. The listed apps do; an app that doesn't is left out (its Ctrl+C is still saved).
+- In terminals, it understands the Claude Code box and CLIs that draw their box the same way. A plain shell prompt isn't saved.
+- If the target app runs as administrator and PromptRecovery doesn't, Windows blocks pasting into it. Use Shift+Enter and paste with Ctrl+V.
 
-## Créditos
+## Credits
 
-Fontes [Funnel Sans e Funnel Display](https://fonts.google.com/specimen/Funnel+Sans) e [Geist Mono](https://vercel.com/font) (SIL Open Font License).
-Ícones [Remix Icon](https://remixicon.com).
-Logos dos serviços de IA: [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT) e [Simple Icons](https://simpleicons.org) (CC0), em `ui/brands/`.
-As marcas pertencem aos seus donos e aparecem só pra identificar de qual app veio cada prompt.
+Fonts [Funnel Sans and Funnel Display](https://fonts.google.com/specimen/Funnel+Sans) and [Geist Mono](https://vercel.com/font) (SIL Open Font License).
+Icons [Remix Icon](https://remixicon.com).
+AI service logos: [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT) and [Simple Icons](https://simpleicons.org) (CC0), in `ui/brands/`.
+Trademarks belong to their owners and are shown only to identify which app each prompt came from.
 
-Feito por [Coleoni](https://coleoni.com).
+Made by [Coleoni](https://coleoni.com).

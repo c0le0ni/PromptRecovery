@@ -123,21 +123,14 @@ kbd {
 
 .app { height: 100%; display: grid; grid-template-rows: auto 1fr auto; }
 
+/* The name and icon already sit in the window's title bar: the top is just search + actions. */
 .top {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(280px, 560px) minmax(180px, 1fr);
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 16px;
-  padding: 14px 16px 12px;
+  gap: 12px;
+  padding: 12px 16px 12px;
 }
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.mark {
-  width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
-  background: linear-gradient(180deg, var(--accent-500), var(--accent-600));
-  color: #fff;
-}
-.mark svg { width: 17px; height: 17px; }
-.wordmark { font: 600 16px/22px var(--font-display); letter-spacing: -0.01em; white-space: nowrap; }
 
 .search {
   display: flex; align-items: center; gap: 8px;
@@ -466,8 +459,6 @@ input[type=range]:disabled { opacity: .4; }
 @keyframes slide { from { transform: translateX(24px); opacity: 0; } }
 
 @media (max-width: 900px) {
-  .top { grid-template-columns: auto 1fr auto; }
-  .wordmark { display: none; }
   .keys span:nth-child(n+4) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

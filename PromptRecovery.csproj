@@ -13,7 +13,7 @@
     <RootNamespace>PromptRecovery</RootNamespace>
     <Version>0.2.0</Version>
     <Product>PromptRecovery</Product>
-    <Description>Guarda os prompts que você escreve nos apps de IA, pra você nunca mais perder um.</Description>
+    <Description>Keeps every prompt you write in AI apps, so you never lose one again.</Description>
     <ApplicationIcon Condition="Exists('assets\app.ico')">assets\app.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>

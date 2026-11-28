@@ -36,13 +36,13 @@
   // ---------- helpers ----------
   const esc = (s) => (s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const fmtN = (n) => (n || 0).toLocaleString('pt-BR');
-  const hm = (ms) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const fmtN = (n) => (n || 0).toLocaleString('en-US');
+  const hm = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
   function rel(ms) {
     const d = Date.now() - ms;
-    if (d < 60e3) return 'agora';
-    if (d < 3600e3) return `há ${Math.floor(d / 60e3)} min`;
+    if (d < 60e3) return 'now';
+    if (d < 3600e3) return `${Math.floor(d / 60e3)} min ago`;
     return hm(ms);
   }
 
@@ -50,22 +50,22 @@
     const d = new Date(ms), t = new Date();
     t.setHours(0, 0, 0, 0);
     const y = new Date(t); y.setDate(t.getDate() - 1);
-    if (d >= t) return 'Hoje';
-    if (d >= y) return 'Ontem';
-    return d.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+    if (d >= t) return 'Today';
+    if (d >= y) return 'Yesterday';
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   }
 
   function whenFull(ms) {
     const day = dayLabel(ms);
-    return (day === 'Hoje' ? '' : day.toLowerCase() + ', ') + hm(ms);
+    return (day === 'Today' ? '' : (day === 'Yesterday' ? 'yesterday' : day) + ', ') + hm(ms);
   }
 
   const APP_NAMES = {
     chrome: 'Chrome', msedge: 'Edge', firefox: 'Firefox', brave: 'Brave', code: 'VS Code', cursor: 'Cursor',
-    windowsterminal: 'Terminal', explorer: 'Explorador', claude: 'Claude', chatgpt: 'ChatGPT', notepad: 'Bloco de notas',
-    winword: 'Word', snippingtool: 'Ferramenta de Captura', excel: 'Excel', slack: 'Slack', discord: 'Discord', whatsapp: 'WhatsApp', figma: 'Figma', '?': 'App desconhecido'
+    windowsterminal: 'Terminal', explorer: 'File Explorer', claude: 'Claude', chatgpt: 'ChatGPT', notepad: 'Notepad',
+    winword: 'Word', snippingtool: 'Snipping Tool', excel: 'Excel', slack: 'Slack', discord: 'Discord', whatsapp: 'WhatsApp', figma: 'Figma', '?': 'Unknown app'
   };
-  const appName = (a) => APP_NAMES[(a || '?').toLowerCase()] || (a ? a.charAt(0).toUpperCase() + a.slice(1) : 'App desconhecido');
+  const appName = (a) => APP_NAMES[(a || '?').toLowerCase()] || (a ? a.charAt(0).toUpperCase() + a.slice(1) : 'Unknown app');
   const initial = (a) => esc((appName(a).match(/[A-Za-zÀ-ÿ0-9]/) || ['?'])[0].toUpperCase());
 
   // Logos of AI services (ui/brands: Lobe Icons, MIT; Simple Icons, CC0). [file, single-color?]
@@ -176,12 +176,12 @@
     let html = '', group = null;
     for (const it of visible) {
       const t = tab === 'prompts' ? it.updated : it.time;
-      const g = it.pinned ? 'Fixados' : dayLabel(t);
+      const g = it.pinned ? 'Pinned' : dayLabel(t);
       if (g !== group) { html += `<div class="group-h">${g}</div>`; group = g; }
       html += tab === 'prompts' ? promptRow(it) : clipRow(it);
     }
     if (items.length > visible.length)
-      html += `<button class="more" type="button" data-more>Mostrar mais ${fmtN(Math.min(200, items.length - visible.length))} de ${fmtN(items.length - visible.length)}</button>`;
+      html += `<button class="more" type="button" data-more>Show ${fmtN(Math.min(200, items.length - visible.length))} more of ${fmtN(items.length - visible.length)}</button>`;
     list.innerHTML = html;
 
     const cur = detail && detail.id;
@@ -192,7 +192,7 @@
     return `<div class="item${p.id === sel.prompts ? ' sel' : ''}" data-id="${p.id}" role="option">
       <div class="item-top">${avatar(p)}${appLabel(p)}<span>${rel(p.updated)}</span><span class="spacer"></span>${p.pinned ? ic('pinf', 'pin') : ''}</div>
       <div class="preview">${snippet(p.text)}</div>
-      <div class="meta"><span>${fmtN(p.len)} car.</span>${p.count > 1 ? `<span>${p.count} versões</span>` : ''}</div>
+      <div class="meta"><span>${fmtN(p.len)} chars</span>${p.count > 1 ? `<span>${p.count} versions</span>` : ''}</div>
     </div>`;
   }
 
@@ -202,7 +202,7 @@
     if (c.kind === 'image') body = `<img class="thumb" loading="lazy" src="clip/${c.id}.png" alt="">`;
     else if (c.kind === 'files') body = `<div class="preview">${hl((c.files || []).map((f) => f.split('\\').pop()).join(', '))}</div>`;
     else body = `<div class="preview">${snippet(c.text)}</div>`;
-    const meta = c.kind === 'image' ? `${c.w} × ${c.h}` : c.kind === 'files' ? `${(c.files || []).length} arquivo${(c.files || []).length === 1 ? '' : 's'}` : `${fmtN(c.len)} car.`;
+    const meta = c.kind === 'image' ? `${c.w} × ${c.h}` : c.kind === 'files' ? `${(c.files || []).length} file${(c.files || []).length === 1 ? '' : 's'}` : `${fmtN(c.len)} chars`;
     return `<div class="item${c.id === sel.clips ? ' sel' : ''}" data-id="${c.id}" role="option">
       <div class="item-top">${avatar(c, `<span class="av">${ic(kindIcon)}</span>`)}${appLabel(c)}<span>${rel(c.time)}</span><span class="spacer"></span>${c.pinned ? ic('pinf', 'pin') : ''}</div>
       ${body}
@@ -214,14 +214,14 @@
     if (query) {
       const other = tab === 'prompts' ? 'clips' : 'prompts';
       const n = filtered(other).length;
-      const tip = n ? `Tem ${fmtN(n)} em ${other === 'clips' ? 'Copiados' : 'Prompts'}. Ctrl+Tab troca de aba.` : 'Tente outra palavra.';
-      return `<div class="empty-state"><div class="big">${ic('search')}</div><h3>Nada com “${esc(query)}”</h3><p>${tip}</p></div>`;
+      const tip = n ? `${fmtN(n)} in ${other === 'clips' ? 'Copied' : 'Prompts'}. Ctrl+Tab switches tabs.` : 'Try another word.';
+      return `<div class="empty-state"><div class="big">${ic('search')}</div><h3>Nothing for “${esc(query)}”</h3><p>${tip}</p></div>`;
     }
     if (tab === 'prompts')
-      return `<div class="empty-state"><div class="big">${ic('inbox')}</div><h3>Nada guardado ainda</h3>
-        <p>${S.paused ? 'A captura está pausada. Clique em “Pausado”, lá em cima, pra voltar a guardar.' : 'Escreva num app de IA, como o Claude ou o ChatGPT, e o texto aparece aqui. Se apagar sem querer, é só voltar e colar.'}</p></div>`;
-    return `<div class="empty-state"><div class="big">${ic('clip')}</div><h3>Nada copiado ainda</h3>
-      <p>${S.captureClipboard === false ? 'Guardar o Ctrl+C está desligado nos ajustes.' : 'O que você copiar com Ctrl+C aparece aqui: texto, imagens e arquivos.'}</p></div>`;
+      return `<div class="empty-state"><div class="big">${ic('inbox')}</div><h3>Nothing saved yet</h3>
+        <p>${S.paused ? 'Capture is paused. Click “Paused” at the top to start recording again.' : 'Write in an AI app like Claude or ChatGPT and the text shows up here. If you lose it, come back and paste it.'}</p></div>`;
+    return `<div class="empty-state"><div class="big">${ic('clip')}</div><h3>Nothing copied yet</h3>
+      <p>${S.captureClipboard === false ? 'Saving Ctrl+C is turned off in Settings.' : 'Whatever you copy with Ctrl+C shows up here: text, images and files.'}</p></div>`;
   }
 
   function select(id, scroll = true) {
@@ -267,8 +267,8 @@
       det.classList.add('empty');
       const has = (tab === 'prompts' ? prompts : clips).length > 0;
       det.innerHTML = `<div class="empty-state"><div class="big">${ic('history')}</div>
-        <h3>${has ? 'Escolha um item' : 'Seus prompts ficam aqui'}</h3>
-        <p>${has ? 'Use as setas pra navegar e Enter pra colar no app em que você estava.' : `Abra esta janela com ${esc(S.hotkey || 'o atalho')} de qualquer lugar.`}</p></div>`;
+        <h3>${has ? 'Pick an item' : 'Your prompts live here'}</h3>
+        <p>${has ? 'Use the arrow keys to move and Enter to paste into the app you were in.' : `Open this window from anywhere with ${esc(S.hotkey || 'the shortcut')}.`}</p></div>`;
       return;
     }
     if (d.dk === 'prompt') return renderPrompt(d);
@@ -284,33 +284,33 @@
   function renderTools() {
     const t = $('#tools');
     if (!t || !detail) return;
-    t.innerHTML = `<button class="icon-btn${detail.pinned ? ' on' : ''}" type="button" data-act="pin" title="${detail.pinned ? 'Desafixar' : 'Fixar'} (Ctrl+P)" aria-label="Fixar">${ic(detail.pinned ? 'pinf' : 'pin')}</button>
-      <button class="icon-btn danger" type="button" data-act="delete" title="Apagar (Del)" aria-label="Apagar">${ic('delete')}</button>`;
+    t.innerHTML = `<button class="icon-btn${detail.pinned ? ' on' : ''}" type="button" data-act="pin" title="${detail.pinned ? 'Unpin' : 'Pin'} (Ctrl+P)" aria-label="Pin">${ic(detail.pinned ? 'pinf' : 'pin')}</button>
+      <button class="icon-btn danger" type="button" data-act="delete" title="Delete (Del)" aria-label="Delete">${ic('delete')}</button>`;
   }
 
   function actions(hint) {
     return `<div class="d-actions">
-      <button class="btn primary" type="button" data-act="paste">${ic('paste')}Colar no app <kbd>↵</kbd></button>
-      <button class="btn" type="button" data-act="copy">${ic('copy')}Copiar <kbd>Shift ↵</kbd></button>
+      <button class="btn primary" type="button" data-act="paste">${ic('paste')}Paste into app <kbd>↵</kbd></button>
+      <button class="btn" type="button" data-act="copy">${ic('copy')}Copy <kbd>Shift ↵</kbd></button>
       <span class="hint">${hint}</span></div>`;
   }
 
   function renderPrompt(d) {
     const n = d.versions.length;
     vIdx = Math.min(d.best, n - 1);
-    const sub = [d.via ? `via ${esc(d.via)}` : '', d.title && d.title !== d.app ? esc(d.title) : '', `começou ${whenFull(d.created)}`].filter(Boolean).join(' · ');
+    const sub = [d.via ? `via ${esc(d.via)}` : '', d.title && d.title !== d.app ? esc(d.title) : '', `started ${whenFull(d.created)}`].filter(Boolean).join(' · ');
     det.innerHTML = head(avatar(d), esc(appName(d.app)), sub) +
       `<div class="versions">
         ${n > 1 ? `<div class="range-wrap">
-          <button class="icon-btn" type="button" data-act="prev" title="Versão anterior (Alt+←)" aria-label="Versão anterior">${ic('left')}</button>
-          <input type="range" id="vr" min="0" max="${n - 1}" step="1" value="${vIdx}" aria-label="Versão">
-          <button class="icon-btn" type="button" data-act="next" title="Próxima versão (Alt+→)" aria-label="Próxima versão">${ic('right')}</button>
+          <button class="icon-btn" type="button" data-act="prev" title="Previous version (Alt+←)" aria-label="Previous version">${ic('left')}</button>
+          <input type="range" id="vr" min="0" max="${n - 1}" step="1" value="${vIdx}" aria-label="Version">
+          <button class="icon-btn" type="button" data-act="next" title="Next version (Alt+→)" aria-label="Next version">${ic('right')}</button>
         </div>` : ''}
         <span class="v-label" id="vl"></span>
-        <button class="btn ghost" type="button" data-act="peak" id="peakBtn" hidden>${ic('expand')}Maior versão</button>
+        <button class="btn ghost" type="button" data-act="peak" id="peakBtn" hidden>${ic('expand')}Longest version</button>
       </div>
       <textarea class="d-text" id="dt" spellcheck="false"></textarea>` +
-      actions('Selecione um trecho pra levar só ele');
+      actions('Select a part to take only that');
     renderTools();
     loadedUpdated = d.updated;
     setVersion(vIdx, true);
@@ -330,9 +330,9 @@
     const r = $('#vr');
     if (r) { r.value = i; r.style.setProperty('--p', n > 1 ? (i / (n - 1)) * 100 + '%' : '100%'); }
     let chips = '';
-    if (n > 1 && i === detail.best) chips += ' <span class="chip">sugerida</span>';
-    if (n > 1 && i === detail.peak && detail.peak !== detail.best) chips += ' <span class="chip neutral">maior</span>';
-    $('#vl').innerHTML = (n > 1 ? `Versão <b>${i + 1}</b> de ${n} · ` : '') + `${whenFull(v.t)} · ${fmtN(v.text.length)} caracteres${chips}`;
+    if (n > 1 && i === detail.best) chips += ' <span class="chip">suggested</span>';
+    if (n > 1 && i === detail.peak && detail.peak !== detail.best) chips += ' <span class="chip neutral">longest</span>';
+    $('#vl').innerHTML = (n > 1 ? `Version <b>${i + 1}</b> of ${n} · ` : '') + `${whenFull(v.t)} · ${fmtN(v.text.length)} characters${chips}`;
     const pb = $('#peakBtn');
     if (pb) pb.hidden = !(n > 1 && detail.peak !== i);
   }
@@ -341,16 +341,16 @@
     det.classList.add('clip');
     const name = esc(appName(d.app));
     if (d.kind === 'image') {
-      det.innerHTML = head(avatar(d, `<span class="av">${ic('image')}</span>`), 'Imagem copiada', `de ${name} · ${whenFull(d.time)} · ${d.w} × ${d.h}`) +
-        `<div class="d-scroll"><img src="clip/${d.id}.png" alt="Imagem copiada"></div>` + actions('Cola a imagem do jeito que você copiou');
+      det.innerHTML = head(avatar(d, `<span class="av">${ic('image')}</span>`), 'Copied image', `from ${name} · ${whenFull(d.time)} · ${d.w} × ${d.h}`) +
+        `<div class="d-scroll"><img src="clip/${d.id}.png" alt="Copied image"></div>` + actions('Pastes the image just as you copied it');
     } else if (d.kind === 'files') {
       const files = d.files || [];
-      det.innerHTML = head(avatar(d, `<span class="av">${ic('folder')}</span>`), files.length === 1 ? 'Arquivo copiado' : `${files.length} arquivos copiados`, `de ${name} · ${whenFull(d.time)}`) +
+      det.innerHTML = head(avatar(d, `<span class="av">${ic('folder')}</span>`), files.length === 1 ? 'Copied file' : `${files.length} copied files`, `from ${name} · ${whenFull(d.time)}`) +
         `<div class="d-scroll">${files.map((f) => `<div class="file">${ic('file')}<span>${esc(f)}</span></div>`).join('')}</div>` +
-        actions('Cola os arquivos, como no Explorador');
+        actions('Pastes the files, like in File Explorer');
     } else {
-      det.innerHTML = head(avatar(d, `<span class="av">${ic('text')}</span>`), 'Texto copiado', `de ${name} · ${whenFull(d.time)} · ${fmtN((d.text || '').length)} caracteres`) +
-        `<textarea class="d-text" id="dt" spellcheck="false"></textarea>` + actions('Selecione um trecho pra levar só ele');
+      det.innerHTML = head(avatar(d, `<span class="av">${ic('text')}</span>`), 'Copied text', `from ${name} · ${whenFull(d.time)} · ${fmtN((d.text || '').length)} characters`) +
+        `<textarea class="d-text" id="dt" spellcheck="false"></textarea>` + actions('Select a part to take only that');
       $('#dt').value = d.text || '';
       // Looks like code (indented lines + symbols): monospaced font.
       if (/^(\t| {2,})\S/m.test(d.text || '') && /[{};=<>]/.test(d.text || '')) $('#dt').classList.add('mono');
@@ -379,7 +379,7 @@
         detail.pinned = !detail.pinned;
         renderTools();
         send('pin', { id: detail.id });
-        toast(detail.pinned ? 'Fixado. Não some quando o PC desliga.' : 'Desafixado');
+        toast(detail.pinned ? 'Pinned. It stays when the PC shuts down.' : 'Unpinned');
         break;
       case 'delete': {
         const i = visible.findIndex((x) => x.id === detail.id);
@@ -438,14 +438,14 @@
     document.documentElement.classList.toggle('dark', m.theme !== 'light');
     const st = $('#status');
     st.classList.toggle('paused', !!m.paused);
-    $('#statusText').textContent = m.paused ? 'Pausado' : 'Guardando';
-    st.title = m.paused ? 'Captura pausada. Clique pra voltar a guardar.' : 'Guardando o que você escreve. Clique pra pausar.';
-    $('#last').textContent = m.lastSeen ? `Último campo lido: ${m.lastSeen}` : '';
+    $('#statusText').textContent = m.paused ? 'Paused' : 'Recording';
+    st.title = m.paused ? 'Capture paused. Click to start recording again.' : 'Recording what you write. Click to pause.';
+    $('#last').textContent = m.lastSeen ? `Last field read: ${m.lastSeen}` : '';
     $('#ver').textContent = m.version || '';
     for (const sw of document.querySelectorAll('[data-setting]')) sw.checked = !!m[sw.dataset.setting];
     for (const b of document.querySelectorAll('#theme button')) b.classList.toggle('on', b.dataset.theme === (m.theme || 'dark'));
     const hk = $('#hk');
-    if (hk) hk.innerHTML = `<kbd>${esc((m.hotkey || '').replace(/\+/g, ' '))}</kbd> abre`;
+    if (hk) hk.innerHTML = `<kbd>${esc((m.hotkey || '').replace(/\+/g, ' '))}</kbd> open`;
     if (!detail) showDetail(null);
   }
 
@@ -456,8 +456,8 @@
   function resetClear() {
     clearArmed = false;
     $('#btnClear').classList.remove('confirm');
-    $('#clearLabel').textContent = 'Limpar histórico';
-    $('#clearHint').textContent = 'Os itens fixados ficam.';
+    $('#clearLabel').textContent = 'Clear history';
+    $('#clearHint').textContent = 'Pinned items stay.';
   }
 
   // ---------- events ----------
@@ -497,15 +497,15 @@
     if (!clearArmed) {
       clearArmed = true;
       $('#btnClear').classList.add('confirm');
-      $('#clearLabel').textContent = 'Clique de novo pra apagar';
-      $('#clearHint').textContent = 'Apaga prompts e copiados. Os fixados ficam.';
+      $('#clearLabel').textContent = 'Click again to clear';
+      $('#clearHint').textContent = 'Clears prompts and copies. Pinned items stay.';
       clearTimeout(clearTimer);
       clearTimer = setTimeout(resetClear, 4000);
       return;
     }
     resetClear();
     send('clear');
-    toast('Histórico limpo');
+    toast('History cleared');
   });
   $('#credit').addEventListener('click', (e) => { e.preventDefault(); send('openUrl', { url: 'https://coleoni.com' }); });
 

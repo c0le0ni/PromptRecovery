@@ -114,7 +114,7 @@ namespace PromptRecovery
             }
             catch
             {
-                try { File.Move(DataPath, DataPath + ".corrompido-" + DateTime.Now.ToString("yyyyMMdd-HHmmss")); } catch { }
+                try { File.Move(DataPath, DataPath + ".corrupt-" + DateTime.Now.ToString("yyyyMMdd-HHmmss")); } catch { }
             }
             d ??= new StoreData();
             // The PC restarted since the last save (power loss, crash): keep only pinned items.
