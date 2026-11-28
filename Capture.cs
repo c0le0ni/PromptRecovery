@@ -65,7 +65,7 @@ namespace PromptRecovery
 
         string ProcName(uint pid)
         {
-            if ((DateTime.Now - _procsReset).TotalSeconds > 60) { _procs.Clear(); _procsReset = DateTime.Now; }
+            if ((DateTime.Now - _procsReset).TotalSeconds > 60) { _procs.Clear(); _paths.Clear(); _procsReset = DateTime.Now; }
             if (_procs.TryGetValue(pid, out var n)) return n;
             try { n = Process.GetProcessById((int)pid).ProcessName.ToLowerInvariant(); } catch { n = null; }
             _procs[pid] = n;
@@ -101,6 +101,24 @@ namespace PromptRecovery
             if (Sensitive.IsMatch(name) || Sensitive.IsMatch(aid)) return;
 
             string app = Friendly.TryGetValue(proc, out var f) ? f : proc;
+            string via = null;
+            if (isBrowser)
+            {
+                // The site goes as the app ("Claude"), the browser as "via". The site name is usually at the end of the title.
+                string site = null; int at = -1;
+                foreach (var k in set.BrowserTitleKeywords)
+                {
+                    int i = title.LastIndexOf(k, StringComparison.OrdinalIgnoreCase);
+                    if (i > at) { at = i; site = k; }
+                }
+                if (site != null) { via = app; app = site; }
+            }
+            else if (isTerm)
+            {
+                string cli = TerminalCli(title);
+                if (cli != null) { via = app; app = cli; }
+            }
+            string exe = ExePath(pid);
             string text, key;
 
             if (isTerm)
@@ -139,7 +157,25 @@ namespace PromptRecovery
 
             LastSeen = app + " " + DateTime.Now.ToString("HH:mm:ss");
             Dbg($"lido {app}: {text.Length} caracteres");
-            _s.Observe(key, app, title, text);
+            _s.Observe(key, app, title, text, via, exe);
+        }
+
+        readonly Dictionary<uint, string> _paths = new();
+        string ExePath(uint pid)
+        {
+            if (_paths.Count > 200) _paths.Clear();
+            if (!_paths.TryGetValue(pid, out var p)) _paths[pid] = p = Native.ProcessPath(pid);
+            return p;
+        }
+
+        // Which AI CLI is in the terminal, by the tab title. Claude Code puts "✳" in front of the task name.
+        public static string TerminalCli(string title)
+        {
+            if (string.IsNullOrEmpty(title)) return null;
+            if (title.Contains("codex", StringComparison.OrdinalIgnoreCase)) return "Codex";
+            if (title.Contains("gemini", StringComparison.OrdinalIgnoreCase)) return "Gemini CLI";
+            if (title.Contains("claude", StringComparison.OrdinalIgnoreCase) || title.TrimStart().StartsWith("✳")) return "Claude Code";
+            return null;
         }
 
         static string ReadTerminal(AutomationElement el)

@@ -68,6 +68,39 @@
   const appName = (a) => APP_NAMES[(a || '?').toLowerCase()] || (a ? a.charAt(0).toUpperCase() + a.slice(1) : 'App desconhecido');
   const initial = (a) => esc((appName(a).match(/[A-Za-zÀ-ÿ0-9]/) || ['?'])[0].toUpperCase());
 
+  // Logos of AI services (ui/brands: Lobe Icons, MIT; Simple Icons, CC0). [file, single-color?]
+  const BRANDS = {
+    'claude': ['claude-color'], 'claude code': ['claudecode-color'], 'anthropic': ['claude-color'],
+    'chatgpt': ['openai', 1], 'openai': ['openai', 1], 'codex': ['codex-color'],
+    'gemini': ['gemini-color'], 'gemini cli': ['geminicli-color'], 'ai studio': ['aistudio', 1],
+    'perplexity': ['perplexity-color'], 'cursor': ['cursor', 1], 'windsurf': ['windsurf', 1],
+    'copilot': ['copilot-color'], 'github copilot': ['githubcopilot', 1], 'mistral': ['mistral-color'], 'le chat': ['mistral-color'],
+    'deepseek': ['deepseek-color'], 'grok': ['grok', 1], 'qwen': ['qwen-color'], 'kimi': ['kimi', 1], 'manus': ['manus', 1],
+    'notebooklm': ['notebooklm', 1], 'lovable': ['lovable-color'], 'v0': ['v0', 1], 'replit': ['replit-color'], 'poe': ['poe', 1],
+    'lm studio': ['lmstudio', 1], 'ollama': ['ollama', 1], 'trae': ['trae-color'], 'kiro': ['kiro-color'],
+    'antigravity': ['antigravity-color'], 'meta ai': ['metaai-color'], 'jules': ['jules', 1], 'firebase studio': ['firebase', 1], 'bolt': ['bolt', 1]
+  };
+  const brand = (a) => BRANDS[(a || '').toLowerCase()] || BRANDS[appName(a).toLowerCase()];
+  const brandHtml = (b) => b[1]
+    ? `<span class="av logo"><i class="mono" style="-webkit-mask-image:url(brands/${b[0]}.svg)"></i></span>`
+    : `<span class="av logo"><img src="brands/${b[0]}.svg" alt=""></span>`;
+
+  // Avatar: the AI service's logo when it came through a browser or terminal; otherwise the app's own icon
+  // (taken from its .exe). Falls back to the logo, then to the initial (or the kind of item, for copies).
+  function avatar(it, fallback) {
+    const b = brand(it.app);
+    const fb = b ? brandHtml(b) : (fallback || `<span class="av">${initial(it.app)}</span>`);
+    if (it.via && b) return fb;
+    if (it.icon) return `<span class="av logo exe"><img src="${it.icon}" alt="" data-fb="${encodeURIComponent(fb)}"></span>`;
+    return fb;
+  }
+  document.addEventListener('error', (e) => {
+    const t = e.target;
+    if (t.tagName === 'IMG' && t.dataset.fb && t.parentElement) t.parentElement.outerHTML = decodeURIComponent(t.dataset.fb);
+  }, true);
+
+  const appLabel = (it) => `<span class="app">${esc(appName(it.app))}</span>${it.via ? `<span class="via">via ${esc(it.via)}</span>` : ''}`;
+
   // Highlights the search words (accent-insensitive) inside an already-picked piece of text.
   function hl(text) {
     if (!tokens.length) return esc(text);
@@ -103,7 +136,7 @@
   function setData(m) {
     prompts = m.prompts || [];
     clips = m.clips || [];
-    for (const p of prompts) p._n = norm(p.text + ' ' + p.app + ' ' + (p.title || ''));
+    for (const p of prompts) p._n = norm(p.text + ' ' + p.app + ' ' + (p.via || '') + ' ' + (p.title || ''));
     for (const c of clips) c._n = norm((c.text || '') + ' ' + (c.files || []).join(' ') + ' ' + appName(c.app) + ' ' + c.kind);
     $('#cPrompts').textContent = fmtN(prompts.length);
     $('#cClips').textContent = fmtN(clips.length);
@@ -157,7 +190,7 @@
 
   function promptRow(p) {
     return `<div class="item${p.id === sel.prompts ? ' sel' : ''}" data-id="${p.id}" role="option">
-      <div class="item-top"><span class="av">${initial(p.app)}</span><span class="app">${esc(p.app)}</span><span>${rel(p.updated)}</span><span class="spacer"></span>${p.pinned ? ic('pinf', 'pin') : ''}</div>
+      <div class="item-top">${avatar(p)}${appLabel(p)}<span>${rel(p.updated)}</span><span class="spacer"></span>${p.pinned ? ic('pinf', 'pin') : ''}</div>
       <div class="preview">${snippet(p.text)}</div>
       <div class="meta"><span>${fmtN(p.len)} car.</span>${p.count > 1 ? `<span>${p.count} versões</span>` : ''}</div>
     </div>`;
@@ -171,7 +204,7 @@
     else body = `<div class="preview">${snippet(c.text)}</div>`;
     const meta = c.kind === 'image' ? `${c.w} × ${c.h}` : c.kind === 'files' ? `${(c.files || []).length} arquivo${(c.files || []).length === 1 ? '' : 's'}` : `${fmtN(c.len)} car.`;
     return `<div class="item${c.id === sel.clips ? ' sel' : ''}" data-id="${c.id}" role="option">
-      <div class="item-top"><span class="av">${ic(kindIcon)}</span><span class="app">${esc(appName(c.app))}</span><span>${rel(c.time)}</span><span class="spacer"></span>${c.pinned ? ic('pinf', 'pin') : ''}</div>
+      <div class="item-top">${avatar(c, `<span class="av">${ic(kindIcon)}</span>`)}${appLabel(c)}<span>${rel(c.time)}</span><span class="spacer"></span>${c.pinned ? ic('pinf', 'pin') : ''}</div>
       ${body}
       <div class="meta"><span>${meta}</span></div>
     </div>`;
@@ -216,7 +249,7 @@
       const row = prompts.find((p) => p.id === id);
       if (!row) return;
       // Draws right away with what the list has; the full versions arrive next.
-      showDetail({ dk: 'prompt', id, app: row.app, title: row.title, created: row.created, updated: row.updated, pinned: row.pinned,
+      showDetail({ dk: 'prompt', id, app: row.app, via: row.via, icon: row.icon, title: row.title, created: row.created, updated: row.updated, pinned: row.pinned,
         versions: [{ t: row.updated, text: row.text }], best: 0, peak: 0, partial: true });
       send('getPrompt', { id });
     } else {
@@ -243,7 +276,7 @@
   }
 
   function head(avatar, title, sub) {
-    return `<div class="d-head"><span class="av">${avatar}</span>
+    return `<div class="d-head">${avatar}
       <div class="grow"><div class="d-title">${title}</div><div class="d-sub">${sub}</div></div>
       <div class="d-tools" id="tools"></div></div>`;
   }
@@ -265,8 +298,8 @@
   function renderPrompt(d) {
     const n = d.versions.length;
     vIdx = Math.min(d.best, n - 1);
-    const sub = [d.title && d.title !== d.app ? esc(d.title) : '', `começou ${whenFull(d.created)}`].filter(Boolean).join(' · ');
-    det.innerHTML = head(initial(d.app), esc(d.app), sub) +
+    const sub = [d.via ? `via ${esc(d.via)}` : '', d.title && d.title !== d.app ? esc(d.title) : '', `começou ${whenFull(d.created)}`].filter(Boolean).join(' · ');
+    det.innerHTML = head(avatar(d), esc(appName(d.app)), sub) +
       `<div class="versions">
         ${n > 1 ? `<div class="range-wrap">
           <button class="icon-btn" type="button" data-act="prev" title="Versão anterior (Alt+←)" aria-label="Versão anterior">${ic('left')}</button>
@@ -308,15 +341,15 @@
     det.classList.add('clip');
     const name = esc(appName(d.app));
     if (d.kind === 'image') {
-      det.innerHTML = head(ic('image'), 'Imagem copiada', `de ${name} · ${whenFull(d.time)} · ${d.w} × ${d.h}`) +
+      det.innerHTML = head(avatar(d, `<span class="av">${ic('image')}</span>`), 'Imagem copiada', `de ${name} · ${whenFull(d.time)} · ${d.w} × ${d.h}`) +
         `<div class="d-scroll"><img src="clip/${d.id}.png" alt="Imagem copiada"></div>` + actions('Cola a imagem do jeito que você copiou');
     } else if (d.kind === 'files') {
       const files = d.files || [];
-      det.innerHTML = head(ic('folder'), files.length === 1 ? 'Arquivo copiado' : `${files.length} arquivos copiados`, `de ${name} · ${whenFull(d.time)}`) +
+      det.innerHTML = head(avatar(d, `<span class="av">${ic('folder')}</span>`), files.length === 1 ? 'Arquivo copiado' : `${files.length} arquivos copiados`, `de ${name} · ${whenFull(d.time)}`) +
         `<div class="d-scroll">${files.map((f) => `<div class="file">${ic('file')}<span>${esc(f)}</span></div>`).join('')}</div>` +
         actions('Cola os arquivos, como no Explorador');
     } else {
-      det.innerHTML = head(ic('text'), 'Texto copiado', `de ${name} · ${whenFull(d.time)} · ${fmtN((d.text || '').length)} caracteres`) +
+      det.innerHTML = head(avatar(d, `<span class="av">${ic('text')}</span>`), 'Texto copiado', `de ${name} · ${whenFull(d.time)} · ${fmtN((d.text || '').length)} caracteres`) +
         `<textarea class="d-text" id="dt" spellcheck="false"></textarea>` + actions('Selecione um trecho pra levar só ele');
       $('#dt').value = d.text || '';
       // Looks like code (indented lines + symbols): monospaced font.

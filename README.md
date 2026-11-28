@@ -33,6 +33,8 @@ Quando acontecer de novo, você aperta **Ctrl+Alt+V**, acha o prompt e aperta **
 - **Guarda o Ctrl+C.** Texto, imagens e arquivos, numa aba separada, por muito mais tempo que o Win+V.
 - **Cola de volta.** Enter cola no app em que você estava. Shift+Enter só copia. Dá pra editar ou selecionar um trecho antes.
 - **Busca em tudo**, sem ligar pra acento, com o trecho encontrado em destaque.
+- **Mostra de onde veio.** Cada item tem o ícone do app, tirado do próprio `.exe` instalado. Quando o prompt foi escrito numa aba
+  do navegador ou no terminal, aparece o logo do serviço (Claude, ChatGPT, Gemini, Lovable, Claude Code…) e "via Chrome", "via Terminal".
 
 ## Onde ele lê
 
@@ -168,5 +170,7 @@ $env:PROMPTRECOVERY_HOME = "$env:TEMP\pr-demo"
 
 Fontes [Funnel Sans e Funnel Display](https://fonts.google.com/specimen/Funnel+Sans) e [Geist Mono](https://vercel.com/font) (SIL Open Font License).
 Ícones [Remix Icon](https://remixicon.com).
+Logos dos serviços de IA: [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT) e [Simple Icons](https://simpleicons.org) (CC0), em `ui/brands/`.
+As marcas pertencem aos seus donos e aparecem só pra identificar de qual app veio cada prompt.
 
 Feito por [Coleoni](https://coleoni.com).

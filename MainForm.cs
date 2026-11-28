@@ -119,6 +119,11 @@ namespace PromptRecovery
                 var c = _s.GetClip(path.Substring(5, path.Length - 9));
                 if (c?.Png != null) { body = new MemoryStream(c.Png); type = "image/png"; }
             }
+            else if (path.StartsWith("appicon/") && path.EndsWith(".png"))
+            {
+                var png = AppIcon(path.Substring(8, path.Length - 12));
+                if (png != null) { body = new MemoryStream(png); type = "image/png"; }
+            }
             else
             {
                 if (path == "") path = "index.html";
@@ -141,6 +146,31 @@ namespace PromptRecovery
             e.Response = body == null
                 ? env.CreateWebResourceResponse(null, 404, "Not Found", "")
                 : env.CreateWebResourceResponse(body, 200, "OK", "Content-Type: " + type + "\nCache-Control: no-store");
+        }
+
+        // ---------- app icons (taken from each app's own .exe) ----------
+
+        readonly Dictionary<string, string> _iconPaths = new();     // id → .exe
+        readonly Dictionary<string, byte[]> _iconPng = new();       // id → png (null = no icon)
+
+        string IconUrl(string exe)
+        {
+            if (string.IsNullOrEmpty(exe)) return null;
+            var id = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(exe.ToLowerInvariant()))).Substring(0, 12);
+            lock (_iconPaths) _iconPaths[id] = exe;
+            return "appicon/" + id + ".png";
+        }
+
+        byte[] AppIcon(string id)
+        {
+            lock (_iconPaths)
+            {
+                if (_iconPng.TryGetValue(id, out var png)) return png;
+                if (!_iconPaths.TryGetValue(id, out var exe)) return null;
+                try { png = File.Exists(exe) ? Native.ExeIconPng(exe, 64) : null; } catch { png = null; }
+                _iconPng[id] = png;
+                return png;
+            }
         }
 
         // ---------- page → app ----------
@@ -243,13 +273,13 @@ namespace PromptRecovery
                 type = "data",
                 prompts = _s.PromptRows().Select(p => new
                 {
-                    id = p.Id, app = p.App, title = p.Title, created = Ms(p.Created), updated = Ms(p.Updated),
+                    id = p.Id, app = p.App, via = p.Via, icon = IconUrl(p.Exe), title = p.Title, created = Ms(p.Created), updated = Ms(p.Updated),
                     pinned = p.Pinned, count = p.Count, len = p.Best.Length,
                     text = p.Best.Length > 20000 ? p.Best.Substring(0, 20000) : p.Best
                 }),
                 clips = _s.ClipRows().Select(c => new
                 {
-                    id = c.Id, kind = c.Kind, time = Ms(c.Time), app = c.App, pinned = c.Pinned, w = c.W, h = c.H,
+                    id = c.Id, kind = c.Kind, time = Ms(c.Time), app = c.App, icon = IconUrl(c.Exe), pinned = c.Pinned, w = c.W, h = c.H,
                     len = c.Text?.Length ?? 0,
                     text = c.Text == null ? null : c.Text.Length > 4000 ? c.Text.Substring(0, 4000) : c.Text,
                     files = c.Files
@@ -265,7 +295,7 @@ namespace PromptRecovery
             for (int i = 0; i < p.Versions.Count; i++) if (p.Versions[i].Text.Length > p.Versions[peak].Text.Length) peak = i;
             Post(new
             {
-                type = "prompt", id = p.Id, app = p.App, title = p.Title, created = Ms(p.Created), updated = Ms(p.Updated),
+                type = "prompt", id = p.Id, app = p.App, via = p.Via, icon = IconUrl(p.Exe), title = p.Title, created = Ms(p.Created), updated = Ms(p.Updated),
                 pinned = p.Pinned, best = p.BestIndex(), peak,
                 versions = p.Versions.Select(x => new { t = Ms(x.T), text = x.Text })
             });
@@ -275,7 +305,7 @@ namespace PromptRecovery
         {
             var c = _s.GetClip(id);
             if (c == null) return;
-            Post(new { type = "clip", id = c.Id, kind = c.Kind, time = Ms(c.Time), app = c.App, pinned = c.Pinned, text = c.Text, files = c.Files, w = c.W, h = c.H });
+            Post(new { type = "clip", id = c.Id, kind = c.Kind, time = Ms(c.Time), app = c.App, icon = IconUrl(c.Exe), pinned = c.Pinned, text = c.Text, files = c.Files, w = c.W, h = c.H });
         }
 
         // ---------- screenshot (--shot file [js]), for the README ----------

@@ -18,6 +18,8 @@ namespace PromptRecovery
     {
         public string Id { get; set; } = Guid.NewGuid().ToString("N");
         public string App { get; set; }
+        public string Via { get; set; }   // browser/terminal it came through (e.g. "Chrome" for Claude in a tab)
+        public string Exe { get; set; }   // .exe path of the app, for its icon
         public string Title { get; set; }
         public DateTime Created { get; set; }
         public DateTime Updated { get; set; }
@@ -57,6 +59,7 @@ namespace PromptRecovery
         public int H { get; set; }
         public List<string> Files { get; set; }
         public string App { get; set; }
+        public string Exe { get; set; }
         public string Hash { get; set; }
         public bool Pinned { get; set; }
     }
@@ -70,7 +73,7 @@ namespace PromptRecovery
 
     public class PromptRow
     {
-        public string Id, App, Title, Best;
+        public string Id, App, Via, Exe, Title, Best;
         public DateTime Created, Updated;
         public bool Pinned;
         public int Count;
@@ -181,7 +184,7 @@ namespace PromptRecovery
             return cp + cs >= min * 0.5;
         }
 
-        public void Observe(string key, string app, string title, string text)
+        public void Observe(string key, string app, string title, string text, string via = null, string exe = null)
         {
             text = Normalize(text);
             var now = DateTime.Now;
@@ -210,7 +213,7 @@ namespace PromptRecovery
                     if (p.App == app && p.Last == text && (match == null || p.Updated > match.Updated)) match = p;
                 if (match != null) { _open[key] = match; return; }
 
-                var seg = new PromptSeg { App = app, Title = title, Created = now, Updated = now };
+                var seg = new PromptSeg { App = app, Via = via, Exe = exe, Title = title, Created = now, Updated = now };
                 seg.Versions.Add(new PromptVersion { T = now, Text = text });
                 _d.Prompts.Add(seg);
                 _open[key] = seg;
@@ -276,7 +279,7 @@ namespace PromptRecovery
             {
                 return _d.Prompts.Select(p => new PromptRow
                 {
-                    Id = p.Id, App = p.App, Title = p.Title, Created = p.Created, Updated = p.Updated,
+                    Id = p.Id, App = p.App, Via = p.Via, Exe = p.Exe, Title = p.Title, Created = p.Created, Updated = p.Updated,
                     Pinned = p.Pinned, Count = p.Versions.Count, Best = p.Versions.Count > 0 ? p.Versions[p.BestIndex()].Text : ""
                 }).ToList();
             }
@@ -290,7 +293,7 @@ namespace PromptRecovery
                 if (p == null) return null;
                 return new PromptSeg
                 {
-                    Id = p.Id, App = p.App, Title = p.Title, Created = p.Created, Updated = p.Updated, Pinned = p.Pinned,
+                    Id = p.Id, App = p.App, Via = p.Via, Exe = p.Exe, Title = p.Title, Created = p.Created, Updated = p.Updated, Pinned = p.Pinned,
                     Versions = p.Versions.Select(v => new PromptVersion { T = v.T, Text = v.Text }).ToList()
                 };
             }

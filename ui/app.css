@@ -476,3 +476,17 @@ input[type=range]:disabled { opacity: .4; }
 
 .detail.clip { grid-template-rows: auto 1fr auto; }
 
+
+/* App logos: the app's own icon (from its .exe) or the AI service's logo. No tile behind. */
+.av.logo { background: transparent; }
+.av.logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.av.logo i.mono {
+  width: 100%; height: 100%; display: block;
+  background: var(--text-primary);
+  -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain;
+}
+.item-top .av.logo { width: 16px; height: 16px; }
+.d-head .av.logo { width: 32px; height: 32px; padding: 2px; }
+.d-head .av.logo.exe { padding: 0; }
+.dark .item.sel .av.logo { background: transparent; }
+.item-top .via { color: var(--text-tertiary); white-space: nowrap; margin-left: -4px; }

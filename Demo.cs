@@ -65,7 +65,32 @@ namespace PromptRecovery
             };
             foreach (var c in clips) c.Hash = c.Kind + ":" + c.Id;
 
+            // Where each one came from: services opened in the browser/terminal get "via";
+            // installed apps get their .exe (for the real icon), when they exist on this PC.
+            prompts[0].Exe = Exe("claude");
+            prompts[1].App = "Claude Code"; prompts[1].Via = "Terminal"; prompts[1].Exe = Exe("WindowsTerminal");
+            prompts[2].Exe = Exe("Cursor");
+            prompts[3].Via = "Chrome";
+            prompts[4].App = "Lovable"; prompts[4].Via = "Chrome";
+            prompts[5].Exe = Exe("claude");
+            prompts[6].Via = "Chrome";
+            clips[0].Exe = Exe("Code", System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\Microsoft VS Code\Code.exe"));
+            clips[1].Exe = Exe("chrome", @"C:\Program Files\Google\Chrome\Application\chrome.exe");
+            clips[3].Exe = Exe("explorer", @"C:\Windows\explorer.exe");
+
             s.Seed(prompts, clips);
+        }
+
+        static string Exe(string proc, string fallback = null)
+        {
+            try
+            {
+                var p = System.Diagnostics.Process.GetProcessesByName(proc).FirstOrDefault();
+                var path = p == null ? null : Native.ProcessPath((uint)p.Id);
+                if (path != null) return path;
+            }
+            catch { }
+            return fallback != null && System.IO.File.Exists(fallback) ? fallback : null;
         }
     }
 }

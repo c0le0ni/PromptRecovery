@@ -254,7 +254,8 @@ namespace PromptRecovery
                 if (d.GetData("CanIncludeInClipboardHistory") is MemoryStream ms && ms.Length >= 4 && BitConverter.ToInt32(ms.ToArray(), 0) == 0) return;
             }
 
-            var item = new ClipItem { Time = DateTime.Now, App = OwnerApp() };
+            var (ownerName, ownerExe) = OwnerApp();
+            var item = new ClipItem { Time = DateTime.Now, App = ownerName, Exe = ownerExe };
             if (Clipboard.ContainsFileDropList())
             {
                 var files = Clipboard.GetFileDropList().Cast<string>().ToList();
@@ -290,16 +291,16 @@ namespace PromptRecovery
 
         static string Sha(byte[] b) => Convert.ToHexString(SHA1.HashData(b));
 
-        static string OwnerApp()
+        static (string name, string exe) OwnerApp()
         {
             try
             {
                 var h = Native.GetClipboardOwner();
                 if (h == IntPtr.Zero) h = Native.GetForegroundWindow();
                 var pid = Native.WindowPid(h);
-                return Process.GetProcessById((int)pid).ProcessName;
+                return (Process.GetProcessById((int)pid).ProcessName, Native.ProcessPath(pid));
             }
-            catch { return "?"; }
+            catch { return ("?", null); }
         }
 
         public void PutOnClipboard(string text)
