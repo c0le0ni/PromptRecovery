@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PromptRecovery · Win+V for your prompts</title>
-<meta name="description" content="PromptRecovery saves what you type in AI apps, one prompt at a time, with every version. Press Ctrl+Alt+V to paste a lost prompt back. Free for Windows 10 and 11.">
+<meta name="description" content="Open-source Windows app that saves what you type in AI apps, one prompt at a time, with every version. Press Ctrl+Alt+V to paste a lost prompt back.">
 <meta name="theme-color" content="#131416">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://promptrecovery.vercel.app/">
 <meta property="og:title" content="PromptRecovery · Win+V for your prompts">
-<meta property="og:description" content="Saves what you type in AI apps, so a lost prompt is one shortcut away. Free for Windows.">
+<meta property="og:description" content="Open-source Windows app that saves what you type in AI apps, so a lost prompt is one shortcut away.">
 <meta property="og:image" content="https://promptrecovery.vercel.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -53,7 +53,7 @@
   .nw { white-space: nowrap; }
   .ico { width: 20px; height: 20px; fill: currentColor; flex: none; }
 
-  /* The ecosystem's scrollbar: a slim pill on a clear track, the same in every Coleoni product. */
+  /* A slim pill scrollbar on a clear track, instead of the browser's default. */
   html { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 16%) transparent; }
   @media (hover: hover) and (pointer: fine) {
     ::-webkit-scrollbar { width: 12px; height: 12px; }
@@ -65,14 +65,14 @@
   /* ---------- top bar ---------- */
   header { position: sticky; top: 0; z-index: 10; background: rgb(19 20 22 / 80%); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
   header .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
-  .lockup { display: flex; align-items: center; gap: 12px; font: 600 16px var(--display); letter-spacing: -0.01em; color: var(--text-strong); }
-  .lockup a { display: flex; align-items: center; gap: 8px; text-decoration: none; }
-  .lockup .coleoni svg { height: 20px; width: auto; }
-  .lockup .slash { color: var(--n600); font-weight: 400; }
-  .lockup img { width: 24px; height: 24px; border-radius: 6px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 600 16px var(--display); letter-spacing: -0.01em; color: var(--text-strong); }
+  .brand img { width: 26px; height: 26px; border-radius: 7px; }
   nav { display: flex; gap: 4px; margin-left: auto; }
   nav a { padding: 6px 10px; border-radius: 8px; font-size: 14px; color: var(--text-2); text-decoration: none; transition: color var(--fast), background var(--fast); }
   nav a:hover { color: var(--text-strong); background: var(--raised); }
+  .gh { width: 18px; height: 18px; fill: currentColor; flex: none; }
+  .icon-link { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--text-2); transition: color var(--fast), background var(--fast); }
+  .icon-link:hover { color: var(--text-strong); background: var(--raised); }
 
   /* ---------- buttons ---------- */
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px;
@@ -81,27 +81,32 @@
   .btn:active { transform: scale(.98); }
   .btn-primary { background: var(--a500); color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / 10%) inset, 0 1px 2px rgb(0 0 0 / 40%); }
   .btn-primary:hover { background: var(--a600); }
+  .btn-ghost { color: var(--text-strong); background: var(--raised); box-shadow: 0 0 0 1px var(--line-strong) inset; }
+  .btn-ghost:hover { background: var(--n800); }
   .btn-lg { height: 48px; padding: 0 22px; font-size: 16px; border-radius: 12px; }
   .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
   /* ---------- hero ---------- */
-  .hero { padding: 72px 0 88px; }
-  .hero .wrap { display: grid; grid-template-columns: 360px 1fr; gap: 56px; align-items: center; }
-  .app-id { display: flex; align-items: center; gap: 12px; font: 600 15px var(--display); color: var(--text-2); }
-  .app-id img { width: 40px; height: 40px; border-radius: 10px; }
-  h1 { margin: 22px 0 0; font: 600 52px/1.02 var(--display); letter-spacing: -0.035em; color: var(--text-strong); text-wrap: balance; }
-  .lead { margin: 20px 0 0; font-size: 17px; line-height: 1.6; color: var(--text-2); text-wrap: pretty; }
-  .lead kbd { font-size: 0.78em; }
-  .get { margin-top: 32px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 14px; font-size: 13px; color: var(--text-3); }
-  .film { border-radius: 24px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 24px 64px rgb(0 0 0 / 45%); }
-  .film video { width: 100%; aspect-ratio: 16 / 9; background: var(--ground); }
-  .film.tall { max-width: 420px; margin-inline: auto; }
-  .film.tall video { aspect-ratio: 9 / 16; }
+  .hero { padding: 80px 0 72px; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--raised);
+    box-shadow: 0 0 0 1px var(--line-strong) inset; font-size: 13px; font-weight: 600; color: var(--text); text-decoration: none; transition: background var(--fast); }
+  .badge:hover { background: var(--n800); }
+  .badge .gh { width: 15px; height: 15px; }
+  .badge span { color: var(--text-3); font-weight: 400; }
+  h1 { margin: 24px 0 0; max-width: 13ch; font: 600 60px/1 var(--display); letter-spacing: -0.04em; color: var(--text-strong); text-wrap: balance; }
+  .lead { margin: 20px 0 0; max-width: 600px; font-size: 18px; line-height: 1.6; color: var(--text-2); text-wrap: pretty; }
+  .lead kbd { font-size: 0.75em; vertical-align: 0.1em; }
+  .get { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 16px; font-size: 13px; color: var(--text-3); }
+  .shot { margin-top: 56px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line-strong); background: var(--surface); box-shadow: 0 24px 64px rgb(0 0 0 / 45%); }
+  .shot .bar { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--text-2); }
+  .shot .bar img { width: 16px; height: 16px; border-radius: 4px; }
+  .shot > img { width: 100%; height: auto; }
 
   /* ---------- sections ---------- */
   section { padding: 80px 0; border-top: 1px solid var(--line); }
   .head { display: grid; grid-template-columns: 360px 1fr; gap: 56px; }
+  .head > * { min-width: 0; }
   h2 { margin: 0; font: 600 30px/1.15 var(--display); letter-spacing: -0.025em; color: var(--text-strong); text-wrap: balance; }
   .head p { margin: 12px 0 0; color: var(--text-2); text-wrap: pretty; }
 
@@ -123,6 +128,7 @@
   td { padding: 12px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
   tr:last-child td { border-bottom: 0; }
   td:first-child { width: 42%; white-space: nowrap; }
+  td .say { color: var(--text-3); font-size: 14px; }
   td:last-child { color: var(--text-2); }
 
   ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
@@ -139,19 +145,21 @@
   summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px 0;
     font-weight: 600; color: var(--text-strong); }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--text-3); border-bottom: 2px solid var(--text-3);
-    transform: translateY(-2px) rotate(45deg); transition: transform var(--normal) var(--ease); }
-  details[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+  summary svg { width: 20px; height: 20px; fill: var(--text-3); flex: none; transition: transform var(--normal) var(--ease); }
+  details[open] summary svg { transform: rotate(180deg); }
   details p { margin: -4px 0 20px; color: var(--text-2); }
 
-  /* ---------- footer: the Coleoni credit, like every Coleoni product ---------- */
+  .code { margin: 0; padding: 18px 20px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); overflow-x: auto;
+    font: 13.5px/1.7 var(--mono); color: var(--n300); }
+  .code span { color: var(--text-3); }
+  .links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* ---------- footer ---------- */
   footer { border-top: 1px solid var(--line); padding: 28px 0 36px; }
-  footer .wrap { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 0; font-size: 13px; color: var(--text-3); }
-  footer .wrap > * + *::before { content: "·"; margin: 0 10px; color: var(--n600); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; font-size: 13px; color: var(--text-3); }
+  footer .flinks { display: flex; flex-wrap: wrap; gap: 4px 18px; }
   footer a { color: var(--text-2); text-decoration: none; transition: color var(--fast); }
   footer a:hover { color: var(--text-strong); }
-  .credito-coleoni__link { display: inline-flex; align-items: center; gap: 0.4em; font-weight: 600; }
-  .credito-coleoni__link svg { height: 1.15em; width: auto; }
 
   /* ---------- after the download starts ---------- */
   .next { position: fixed; right: 20px; bottom: 20px; z-index: 20; width: min(380px, 100% - 32px); padding: 20px; border-radius: 20px;
@@ -166,14 +174,14 @@
   .next button:hover { background: var(--n800); color: var(--text-strong); }
 
   @media (max-width: 960px) {
-    .hero .wrap, .head { grid-template-columns: 1fr; gap: 36px; }
-    .hero { padding: 48px 0 64px; }
+    .head { grid-template-columns: 1fr; gap: 28px; }
+    .hero { padding: 48px 0 56px; }
     h1 { font-size: 44px; }
+    .shot { margin-top: 40px; }
   }
   @media (max-width: 720px) {
-    nav { display: none; }
-    header .btn { margin-left: auto; }
-    .lockup .coleoni span { display: none; }
+    header nav { display: none; }
+    header .icon-link { margin-left: auto; }
     section { padding: 56px 0; }
     .rows, .keys { grid-template-columns: 1fr; }
     .row:nth-last-child(2) { border-bottom: 1px solid var(--line); }
@@ -182,20 +190,19 @@
     .keys table:first-child tr:last-child td { border-bottom: 1px solid var(--line); }
     .keys table:first-child td:last-child { padding-right: 0; }
     .keys table:last-child td:first-child { padding-left: 0; }
-    .get .btn { width: 100%; }
+    .get .btn { flex: 1 1 100%; }
+    .shot .bar { display: none; }
+    footer .wrap { justify-content: center; text-align: center; }
+    footer .flinks { justify-content: center; }
   }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <div class="lockup">
-      <a class="coleoni" href="https://coleoni.com" target="_blank" rel="noopener noreferrer" aria-label="Coleoni (opens in a new tab)">
-        <svg viewBox="0 0 1368 1451" aria-hidden="true" focusable="false"><path fill="currentColor" d="M39.623 464.368C79.0897 348.104 146.621 243.368 236.234 159.437C309.248 91.0534 395.087 38.2006 488.528 3.77908C523.8 -9.21393 561.264 12.6268 570.992 48.9337L637.412 296.811C647.084 332.912 625.405 369.49 591.881 386.014C530.659 416.185 477.398 464.197 440.71 527.743C342.039 698.639 400.595 917.164 571.495 1015.83C725.371 1104.67 917.857 1066.05 1026.7 932.729C1045.94 909.166 1079.39 900.053 1105.61 915.472L1333.32 1043.88C1366.3 1062.48 1378 1104.62 1356.14 1135.53C1298.76 1216.63 1225.63 1285.66 1140.88 1338.37C1036.61 1403.2 917.965 1441.32 795.445 1449.35C672.927 1457.38 550.319 1435.07 438.481 1384.4C326.644 1333.73 229.03 1256.26 154.286 1158.85C79.5412 1061.45 29.9728 947.108 9.97223 825.97C-10.0282 704.831 0.15635 580.63 39.623 464.368Z"/><path fill="#AEFA0E" d="M939.869 294.101C939.869 256.514 970.341 226.043 1007.93 226.043H1252.94C1290.53 226.043 1321 256.514 1321 294.101V539.11C1321 576.699 1290.53 607.169 1252.94 607.169H1007.93C970.341 607.169 939.869 576.699 939.869 539.11V294.101Z"/></svg><span>Coleoni</span></a>
-      <span class="slash" aria-hidden="true">/</span>
-      <a href="#top"><img src="/logo.png" alt="">PromptRecovery</a>
-    </div>
-    <nav aria-label="Sections"><a href="#what">What it does</a><a href="#privacy">Privacy</a><a href="#install">Install</a><a href="#questions">Questions</a></nav>
+    <a class="brand" href="#top"><img src="/logo.png" alt="">PromptRecovery</a>
+    <nav aria-label="Sections"><a href="#what">What it does</a><a href="#privacy">Privacy</a><a href="#install">Install</a><a href="#source">Open source</a></nav>
+    <a class="icon-link" href="https://github.com/c0le0ni/PromptRecovery" aria-label="Source code on GitHub"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
     <a class="btn btn-primary dl" href="/download/PromptRecovery.exe" download>Download</a>
   </div>
 </header>
@@ -203,20 +210,19 @@
 <main id="top">
   <div class="hero">
     <div class="wrap">
-      <div>
-        <div class="app-id"><img src="/logo.png" alt="">PromptRecovery for Windows</div>
-        <h1>Win+V for your prompts.</h1>
-        <p class="lead">PromptRecovery saves what you type in AI apps, one prompt at a time, with every version.
-          If a long prompt disappears from the input box, press <span class="nw"><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>V</kbd></span> and paste it back.</p>
-        <div class="get">
-          <a class="btn btn-primary btn-lg dl" href="/download/PromptRecovery.exe" download>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download for Windows</a>
-          <div class="meta"><span id="ver">Version 0.2.0</span><span id="size">66 MB</span><span>Windows 10 and 11</span><span>Free</span></div>
-        </div>
+      <a class="badge" href="https://github.com/c0le0ni/PromptRecovery"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Open source <span>on GitHub</span></a>
+      <h1>Win+V for your prompts.</h1>
+      <p class="lead">PromptRecovery saves what you type in AI apps, one prompt at a time, with every version.
+        If a long prompt disappears from the input box, press <span class="nw"><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>V</kbd></span> and paste it back.</p>
+      <div class="get">
+        <a class="btn btn-primary btn-lg dl" href="/download/PromptRecovery.exe" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download for Windows</a>
+        <a class="btn btn-ghost btn-lg" href="https://github.com/c0le0ni/PromptRecovery"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>View the source</a>
       </div>
-      <div class="film" id="filmBox">
-        <video id="film" src="/media/promptrecovery-wide.mp4" poster="/media/poster.jpg" autoplay muted loop playsinline preload="metadata"
-          aria-label="29-second demo: a lost prompt brought back with Ctrl+Alt+V"></video>
+      <div class="meta"><span id="ver">Version 0.2.0</span><span id="size">66 MB</span><span>Windows 10 and 11</span><span>Free and open source</span></div>
+      <div class="shot">
+        <div class="bar"><img src="/logo.png" alt="">PromptRecovery</div>
+        <img src="/app.png" width="1100" height="700" alt="PromptRecovery: the prompt list on the left, the open prompt with its versions on the right">
       </div>
     </div>
   </div>
@@ -250,7 +256,7 @@
       <div class="card keys">
         <table>
           <tr><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>V</kbd></td><td>Open from anywhere</td></tr>
-          <tr><td>Just type</td><td>Search</td></tr>
+          <tr><td><span class="say">Just type</span></td><td>Search</td></tr>
           <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Pick an item</td></tr>
           <tr><td><kbd>Enter</kbd></td><td>Paste into the app you were in</td></tr>
           <tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>Copy only</td></tr>
@@ -304,19 +310,39 @@
     </div>
   </section>
 
+  <section id="source">
+    <div class="wrap head">
+      <div>
+        <h2>Open source</h2>
+        <p>An app that reads what you type should let you read its code. All of it is on GitHub.</p>
+      </div>
+      <div>
+        <pre class="code"><span># build it yourself (needs the .NET 9 SDK)</span>
+git clone https://github.com/c0le0ni/PromptRecovery.git
+cd PromptRecovery
+.\publish.ps1</pre>
+        <p class="note">MIT license with the Commons Clause: use it at home or at work, read it, change it and share it. Selling it is the one thing it doesn't allow.</p>
+        <div class="links">
+          <a class="btn btn-ghost" href="https://github.com/c0le0ni/PromptRecovery"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Repository</a>
+          <a class="btn btn-ghost" href="https://github.com/c0le0ni/PromptRecovery/issues">Report a bug</a>
+          <a class="btn btn-ghost" href="/license.txt">License</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="questions">
     <div class="wrap head">
       <h2>Questions</h2>
       <div>
-        <details><summary>Is it free? Can I use it at work?</summary>
-          <p>Yes, for personal and work use. The code is under the MIT license with the Commons Clause: you can read it, change it and share it,
-            but you can't sell it. <a href="/license.txt">Read the license</a>.</p></details>
-        <details><summary>How do I update or remove it?</summary>
+        <details><summary>Is it free? Can I use it at work?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.0006L7.75732 10.758L9.17154 9.34375L12 12.1722L14.8284 9.34375L16.2426 10.758L12 15.0006Z"/></svg></summary>
+          <p>Yes. It's free for personal and work use, and the code is open. The only thing the license forbids is selling it.</p></details>
+        <details><summary>How do I update or remove it?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.0006L7.75732 10.758L9.17154 9.34375L12 12.1722L14.8284 9.34375L16.2426 10.758L12 15.0006Z"/></svg></summary>
           <p>To update, download the new version and open it; your history stays. To remove it, go to Settings → Apps → Installed apps → PromptRecovery.
             It asks whether to delete your history too.</p></details>
-        <details><summary>Where is my history kept?</summary>
+        <details><summary>Where is my history kept?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.0006L7.75732 10.758L9.17154 9.34375L12 12.1722L14.8284 9.34375L16.2426 10.758L12 15.0006Z"/></svg></summary>
           <p>In <code>%LOCALAPPDATA%\PromptRecovery\store.dat</code>, encrypted. The app itself goes to <code>%LOCALAPPDATA%\Programs\PromptRecovery</code>.</p></details>
-        <details><summary>Does it work on Windows 10?</summary>
+        <details><summary>Does it work on Windows 10?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.0006L7.75732 10.758L9.17154 9.34375L12 12.1722L14.8284 9.34375L16.2426 10.758L12 15.0006Z"/></svg></summary>
           <p>Yes. It uses WebView2, which comes with Windows 11. On Windows 10, if it asks, install the
             <a href="https://developer.microsoft.com/microsoft-edge/webview2/">WebView2 Runtime</a> from Microsoft.</p></details>
       </div>
@@ -326,12 +352,8 @@
 
 <footer>
   <div class="wrap">
-    <span class="credito-coleoni">Made by
-      <a class="credito-coleoni__link" href="https://coleoni.com" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 1368 1451" aria-hidden="true" focusable="false" fill="currentColor"><path d="M39.623 464.368C79.0897 348.104 146.621 243.368 236.234 159.437C309.248 91.0534 395.087 38.2006 488.528 3.77908C523.8 -9.21393 561.264 12.6268 570.992 48.9337L637.412 296.811C647.084 332.912 625.405 369.49 591.881 386.014C530.659 416.185 477.398 464.197 440.71 527.743C342.039 698.639 400.595 917.164 571.495 1015.83C725.371 1104.67 917.857 1066.05 1026.7 932.729C1045.94 909.166 1079.39 900.053 1105.61 915.472L1333.32 1043.88C1366.3 1062.48 1378 1104.62 1356.14 1135.53C1298.76 1216.63 1225.63 1285.66 1140.88 1338.37C1036.61 1403.2 917.965 1441.32 795.445 1449.35C672.927 1457.38 550.319 1435.07 438.481 1384.4C326.644 1333.73 229.03 1256.26 154.286 1158.85C79.5412 1061.45 29.9728 947.108 9.97223 825.97C-10.0282 704.831 0.15635 580.63 39.623 464.368Z"/><path d="M939.869 294.101C939.869 256.514 970.341 226.043 1007.93 226.043H1252.94C1290.53 226.043 1321 256.514 1321 294.101V539.11C1321 576.699 1290.53 607.169 1252.94 607.169H1007.93C970.341 607.169 939.869 576.699 939.869 539.11V294.101Z"/></svg>Coleoni<span class="sr-only"> (opens in a new tab)</span></a></span>
-    <a href="/license.txt">License</a>
-    <a href="https://loaders.coleoni.com" target="_blank" rel="noopener noreferrer">Loaders</a>
-    <a href="https://skills.coleoni.com" target="_blank" rel="noopener noreferrer">Skills</a>
-    <a href="https://blob.coleoni.com" target="_blank" rel="noopener noreferrer">Blob Avatar</a>
+    <span>PromptRecovery · free and open source</span>
+    <div class="flinks"><a href="https://github.com/c0le0ni/PromptRecovery">GitHub</a><a href="https://github.com/c0le0ni/PromptRecovery/releases">Releases</a><a href="https://github.com/c0le0ni/PromptRecovery/issues">Issues</a><a href="/license.txt">License</a></div>
   </div>
 </footer>
 
@@ -357,14 +379,6 @@
   document.querySelectorAll('a.dl').forEach((a) => a.addEventListener('click', () => setTimeout(() => next.classList.add('show'), 400)));
   document.getElementById('nextClose').addEventListener('click', () => next.classList.remove('show'));
 
-  // Phones get the vertical cut, made for a narrow screen; reduced motion gets no autoplay.
-  const film = document.getElementById('film');
-  if (matchMedia('(max-width: 600px)').matches) {
-    document.getElementById('filmBox').classList.add('tall');
-    film.poster = '/media/poster-tall.jpg';
-    film.src = '/media/promptrecovery-tall.mp4';
-  }
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { film.removeAttribute('autoplay'); film.pause(); film.controls = true; }
 </script>
 </body>
 </html>
