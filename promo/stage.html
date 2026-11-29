@@ -21,15 +21,6 @@
   #stage.wide { width: 1920px; height: 1080px; }
   #stage.tall { width: 1080px; height: 1920px; }
 
-  /* ---------- background: one soft light behind the action ---------- */
-  .glow { position: absolute; border-radius: 50%; filter: blur(140px); }
-  .wide .g1 { width: 1300px; height: 1000px; left: 700px; top: 40px; background: rgb(74 104 232 / 20%); }
-  .wide .g2 { width: 800px; height: 700px; left: -300px; top: 600px; background: rgb(56 88 224 / 9%); }
-  .tall .g1 { width: 1100px; height: 1200px; left: -10px; top: 600px; background: rgb(74 104 232 / 20%); }
-  .tall .g2 { width: 900px; height: 700px; left: 300px; top: -250px; background: rgb(56 88 224 / 10%); }
-  .dots { position: absolute; inset: 0; background-image: radial-gradient(rgb(255 255 255 / 6%) 1.2px, transparent 1.4px); background-size: 30px 30px; }
-  .wide .dots { -webkit-mask-image: radial-gradient(ellipse 45% 55% at 66% 50%, #000 10%, transparent 75%); }
-  .tall .dots { -webkit-mask-image: radial-gradient(ellipse 60% 35% at 50% 56%, #000 10%, transparent 75%); }
 
   /* ---------- captions: left column (wide), top block (tall) ---------- */
   .caps { position: absolute; }
@@ -125,18 +116,14 @@
     box-shadow: 0 0 0 1px rgb(255 255 255 / 12%) inset, 0 24px 60px rgb(74 104 232 / 40%); }
   .end .cta svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .end .fine { margin-top: 26px; font-size: 26px; color: var(--n500); }
-  .end .by { position: absolute; bottom: 58px; font-size: 24px; color: var(--n500); }
-  .end .by b { color: var(--n300); font-weight: 600; }
   .tall .end h2 { font-size: 108px; }
   .tall .end .tag { font-size: 46px; }
   .tall .end .cta { font-size: 38px; }
   .tall .end .fine { font-size: 30px; }
-  .tall .end .by { position: static; margin-top: 80px; font-size: 28px; }
 </style>
 </head>
 <body>
 <div id="stage">
-  <div class="glow g1" id="g1"></div><div class="glow g2" id="g2"></div><div class="dots"></div>
 
   <div class="caps" id="caps"></div>
 
@@ -186,8 +173,7 @@
     <h2>PromptRecovery</h2>
     <div class="tag">Win+V for your prompts.</div>
     <div class="cta"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>promptrecovery.vercel.app</div>
-    <div class="fine">Free · Windows 10 &amp; 11</div>
-    <div class="by">made by <b>Coleoni</b></div>
+    <div class="fine">Free and open source · Windows 10 &amp; 11</div>
   </div>
 </div>
 
@@ -266,10 +252,6 @@
   cap(19.45, 22.1, 'Plus everything / you copy.');
   cap(22.3, 24.95, 'Private by design.');
 
-  // ---------- background drift ----------
-  A($('g1'), [{ transform: 'translate(0,0) scale(1)' }, { transform: tall ? 'translate(0,-160px) scale(1.1)' : 'translate(-160px,40px) scale(1.1)' }], 0, 29, 'ease-in-out');
-  A($('g2'), [{ transform: 'translate(0,0)' }, { transform: 'translate(220px,-120px)' }], 0, 29, 'ease-in-out');
-
   // ---------- the lost prompt ----------
   const TEXT = () => $('app').contentWindow.PROMO_TEXT || '';
   const comp = $('composer'), cbox = $('cbox'), slide = $('slide');
@@ -334,8 +316,7 @@
     versions: view({ x: 467, y: 128, w: 608, h: 300 }, tall ? 0.96 : 1.0),
     paste: tall ? view({ x: 455, y: 300, w: 632, h: 360 }, 0.94) : view({ x: 455, y: 65, w: 632, h: 592 }, 0.95),
     search: tall ? view({ x: 8, y: 4, w: 600, h: 420 }, 0.95) : view({ x: 8, y: 4, w: 760, h: 430 }, 0.95),
-    clips: tall ? view({ x: 8, y: 100, w: 450, h: 520 }, 0.95) : view({ x: 8, y: 58, w: 1088, h: 604 }, 0.97),
-    image: tall ? view({ x: 455, y: 120, w: 632, h: 420 }, 0.96) : view({ x: 455, y: 65, w: 632, h: 592 }, 0.9)
+    clips: tall ? view({ x: 8, y: 100, w: 450, h: 520 }, 0.95) : view({ x: 8, y: 58, w: 1088, h: 604 }, 0.97)
   };
   const cam = $('cam');
   const camTo = (a, b, t, d = 0.8) => A(cam, [a, b], t, d, MOVE);
@@ -345,7 +326,6 @@
   camTo(V.paste, V.full, 15.6, 0.01);
   camTo(V.full, V.search, 17.3, 0.75);
   camTo(V.search, V.clips, 19.4, 0.8);
-  camTo(V.clips, V.image, 20.95, 1.15);
 
   const win = $('win');
   A(win, [{ opacity: 0, transform: 'translateY(30px) scale(.62)', filter: 'blur(14px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }], 7.9, 0.7, SPRING);
@@ -377,7 +357,7 @@
   const end = [...$('end').children];
   A(end[0], [{ opacity: 0, transform: 'scale(.55) rotate(-10deg)' }, { opacity: 1, transform: 'none' }], 25.15, 0.75, SPRING);
   const rise = (el, t, y) => A(el, [{ opacity: 0, transform: `translateY(${y}px)`, filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }], t, 0.65);
-  rise(end[1], 25.4, 34); rise(end[2], 25.6, 24); rise(end[3], 25.85, 20); rise(end[4], 26.05, 14); rise(end[5], 26.25, 10);
+  rise(end[1], 25.4, 34); rise(end[2], 25.6, 24); rise(end[3], 25.85, 20); rise(end[4], 26.05, 14);
 
   // ---------- seek ----------
   window.seek = (t) => {

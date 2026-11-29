@@ -19,11 +19,11 @@ Two 29-second motion videos made from the real interface (`../ui`), fed with mad
 | 11.0–13.6 | Every version, too. | Alt+← rewinds to the first line, Alt+→ comes back |
 | 13.8–16.5 | Enter pastes it back. | Enter, the window closes, the text lands back in the chat |
 | 16.7–19.3 | Search all of it. | "webhook" typed, the match highlighted |
-| 19.4–22.1 | Plus everything you copy. | Copied tab, then a push into a copied screenshot |
+| 19.4–22.1 | Plus everything you copy. | Copied tab: code, a link, a screenshot of a flow sketch, files |
 | 22.3–25.0 | Private by design. | Three privacy points |
-| 25.1–29 | End card | Logo, "Win+V for your prompts.", the download address |
+| 25.1–29 | End card | Logo, "Win+V for your prompts.", the download address, "Free and open source" |
 
-Layout rules: in the wide video the caption always sits on the left and the action on the right; in the tall one
+The ground is plain graphite (#131416), the same as the app. Layout rules: in the wide video the caption always sits on the left and the action on the right; in the tall one
 the caption is on top and nothing important goes below y = 1500, where Reels and TikTok draw their buttons.
 The app is always framed so its text reads at about 25 px or more.
 
