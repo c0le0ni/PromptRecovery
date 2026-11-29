@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320" font-family="Segoe UI, system-ui, sans-serif">
+  <!-- The "screenshot" in the Copied tab of the promo video: a made-up plan picker, matching the checkout story. -->
+  <rect width="480" height="320" fill="#f6f6f8"/>
+  <text x="32" y="50" font-size="20" font-weight="700" fill="#16171a">Choose your plan</text>
+  <text x="32" y="74" font-size="13" fill="#6b6e76">Cancel anytime. Prices in USD.</text>
+  <rect x="32" y="96" width="196" height="104" rx="12" fill="#fff" stroke="#e1e2e6"/>
+  <text x="50" y="126" font-size="13" font-weight="600" fill="#6b6e76">Monthly</text>
+  <text x="50" y="164" font-size="30" font-weight="700" fill="#16171a">$12</text>
+  <text x="108" y="164" font-size="13" fill="#6b6e76">/ month</text>
+  <rect x="252" y="96" width="196" height="104" rx="12" fill="#eef2ff" stroke="#4a68e8" stroke-width="2"/>
+  <text x="270" y="126" font-size="13" font-weight="600" fill="#3858e0">Yearly</text>
+  <text x="270" y="164" font-size="30" font-weight="700" fill="#16171a">$120</text>
+  <text x="342" y="164" font-size="13" fill="#6b6e76">/ year</text>
+  <rect x="270" y="176" width="112" height="16" rx="8" fill="#4a68e8"/>
+  <text x="326" y="188" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">2 MONTHS FREE</text>
+  <g font-size="13" font-weight="600" fill="#16171a">
+    <rect x="32" y="220" width="92" height="34" rx="17" fill="#fff" stroke="#e1e2e6"/><text x="78" y="242" text-anchor="middle">Card</text>
+    <rect x="134" y="220" width="92" height="34" rx="17" fill="#fff" stroke="#e1e2e6"/><text x="180" y="242" text-anchor="middle">PayPal</text>
+    <rect x="236" y="220" width="104" height="34" rx="17" fill="#fff" stroke="#e1e2e6"/><text x="288" y="242" text-anchor="middle">Apple Pay</text>
+  </g>
+  <rect x="32" y="270" width="416" height="34" rx="10" fill="#4a68e8"/>
+  <text x="240" y="292" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Continue to payment</text>
+</svg>

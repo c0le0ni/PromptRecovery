@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PromptRecovery — promo</title>
+<style>
+  @font-face { font-family: "Funnel Sans"; src: url("/ui/fonts/funnel-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 300 800; font-display: block; }
+  @font-face { font-family: "Funnel Display"; src: url("/ui/fonts/funnel-display-latin-wght-normal.woff2") format("woff2"); font-weight: 300 800; font-display: block; }
+  @font-face { font-family: "Geist Mono"; src: url("/ui/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+
+  :root {
+    --n200: #e9e9ec; --n300: #dadbdf; --n400: #a6a8af; --n500: #71747c; --n600: #53565e; --n700: #3c3e45;
+    --n800: #2c2e33; --n900: #212226; --n925: #1a1b1e; --n950: #131416;
+    --a300: #a2b7fa; --a400: #7593f5; --a500: #4a68e8; --a600: #3858e0;
+    --danger: #f07178;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; overflow: hidden; background: var(--n950); color: var(--n200);
+    font-family: "Funnel Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  #stage.wide { width: 1920px; height: 1080px; }
+  #stage.tall { width: 1080px; height: 1920px; }
+
+  /* ---------- background: one soft light behind the action ---------- */
+  .glow { position: absolute; border-radius: 50%; filter: blur(140px); }
+  .wide .g1 { width: 1300px; height: 1000px; left: 700px; top: 40px; background: rgb(74 104 232 / 20%); }
+  .wide .g2 { width: 800px; height: 700px; left: -300px; top: 600px; background: rgb(56 88 224 / 9%); }
+  .tall .g1 { width: 1100px; height: 1200px; left: -10px; top: 600px; background: rgb(74 104 232 / 20%); }
+  .tall .g2 { width: 900px; height: 700px; left: 300px; top: -250px; background: rgb(56 88 224 / 10%); }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(rgb(255 255 255 / 6%) 1.2px, transparent 1.4px); background-size: 30px 30px; }
+  .wide .dots { -webkit-mask-image: radial-gradient(ellipse 45% 55% at 66% 50%, #000 10%, transparent 75%); }
+  .tall .dots { -webkit-mask-image: radial-gradient(ellipse 60% 35% at 50% 56%, #000 10%, transparent 75%); }
+
+  /* ---------- captions: left column (wide), top block (tall) ---------- */
+  .caps { position: absolute; }
+  .wide .caps { left: 124px; top: 0; width: 560px; height: 1080px; }
+  .tall .caps { left: 60px; right: 60px; top: 190px; height: 430px; }
+  .cap { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }
+  .tall .cap { align-items: center; text-align: center; }
+  .cap h1 { margin: 0; font-family: "Funnel Display", sans-serif; font-weight: 600; letter-spacing: -0.032em; line-height: 1.04;
+    color: #f4f4f6; text-wrap: balance; }
+  .wide .cap h1 { font-size: 86px; }
+  .tall .cap h1 { font-size: 100px; }
+  .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+  .wi { display: inline-block; }
+  .red { color: var(--danger); }
+  .acc { color: var(--a300); }
+  .keys { display: flex; gap: 14px; margin-top: 46px; }
+  .tall .keys { justify-content: center; margin-top: 48px; }
+
+  /* ---------- keycaps ---------- */
+  .kc { display: inline-grid; place-items: center; font-family: "Geist Mono", monospace; color: var(--n200);
+    background: linear-gradient(#34363c, #2a2c31); border: 1px solid #45474e; box-shadow: 0 7px 0 #0d0e10, 0 14px 30px rgb(0 0 0 / 40%); }
+  .keys .kc { min-width: 96px; height: 88px; padding: 0 24px; border-radius: 18px; font-size: 32px; }
+  .tall .keys .kc { min-width: 118px; height: 108px; border-radius: 22px; font-size: 40px; }
+
+  /* ---------- the action area: right (wide), below the caption (tall) ---------- */
+  .vp { position: absolute; overflow: hidden; }
+  .wide .vp { left: 700px; top: 0; width: 1220px; height: 1080px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 110px); }
+  .tall .vp { left: 0; top: 620px; width: 1080px; height: 960px;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(100% - 110px), transparent 100%); }
+
+  /* a generic chat box (not any specific app) */
+  .composer { position: absolute; }
+  .wide .composer { left: 145px; width: 1040px; }
+  .tall .composer { left: 50px; width: 980px; }
+  .cbox { background: var(--n900); border: 1px solid var(--n700); border-radius: 30px; overflow: hidden;
+    box-shadow: 0 50px 100px rgb(0 0 0 / 50%), 0 0 0 1px rgb(255 255 255 / 2%) inset; }
+  .c-top { display: flex; align-items: center; gap: 8px; padding: 20px 24px 0; }
+  .tab { padding: 9px 18px; border-radius: 999px; font-size: 22px; color: var(--n500); }
+  .tab.on { background: var(--n800); color: var(--n200); }
+  .timer { margin-left: auto; display: flex; align-items: center; gap: 10px; font-family: "Geist Mono", monospace; font-size: 22px; color: var(--n400); padding-right: 8px; }
+  .timer svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .c-body { position: relative; padding: 18px 34px 6px; }
+  .slide { white-space: pre-wrap; font-size: 27px; line-height: 1.48; color: var(--n200); }
+  .tall .slide { font-size: 28px; line-height: 1.45; }
+  .ph { color: var(--n500); }
+  .caret { display: inline-block; width: 3px; height: 1.15em; margin-left: 2px; vertical-align: -0.2em; background: var(--a400); }
+  .restored { border-radius: 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 2px 0; }
+  .c-foot { display: flex; align-items: center; gap: 18px; padding: 8px 22px 22px 34px; color: var(--n500); }
+  .c-foot svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .send { margin-left: auto; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--n700); color: var(--n300); }
+
+  .bigkeys { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 30px; opacity: 0; }
+  .wide .bigkeys { top: 445px; padding-left: 110px; }
+  .tall .bigkeys { top: 360px; gap: 22px; }
+  .bigkeys .kc { min-width: 210px; height: 190px; padding: 0 40px; border-radius: 30px; font-size: 56px; box-shadow: 0 9px 0 #0d0e10, 0 20px 40px rgb(0 0 0 / 45%); }
+  .tall .bigkeys .kc { min-width: 226px; height: 204px; padding: 0 30px; font-size: 56px; }
+  .bigkeys .plus { font-size: 56px; color: var(--n600); font-family: "Funnel Display"; }
+
+  /* the app window, moved by a camera */
+  .cam { position: absolute; inset: 0; transform-origin: 0 0; }
+  .winpos { position: absolute; }
+  .win { width: 1100px; border-radius: 12px; overflow: hidden; background: var(--n925); opacity: 0; transform-origin: 50% 50%;
+    box-shadow: 0 0 0 1px var(--n800), 0 60px 140px rgb(0 0 0 / 65%), 0 10px 30px rgb(0 0 0 / 40%); }
+  .titlebar { height: 34px; display: flex; align-items: center; gap: 9px; padding-left: 12px; background: var(--n925); font-size: 12.5px; color: var(--n300); }
+  .titlebar img { width: 16px; height: 16px; }
+  .titlebar .ctl { margin-left: auto; display: flex; height: 100%; }
+  .titlebar .ctl span { width: 46px; display: grid; place-items: center; color: var(--n400); }
+  .titlebar .ctl svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 1; fill: none; }
+  iframe { display: block; border: 0; width: 1100px; height: 700px; background: var(--n925); }
+
+  /* privacy */
+  .priv { position: absolute; display: flex; flex-direction: column; gap: 22px; }
+  .wide .priv { left: 170px; width: 980px; top: 236px; }
+  .tall .priv { left: 60px; right: 60px; top: 150px; }
+  .row { opacity: 0; display: grid; grid-template-columns: 120px 1fr; column-gap: 38px; align-items: center; padding: 36px 44px;
+    border-radius: 28px; background: var(--n900); border: 1px solid var(--n800); box-shadow: 0 30px 60px rgb(0 0 0 / 35%); }
+  .row .ico { grid-row: span 2; width: 120px; height: 120px; border-radius: 26px; display: grid; place-items: center; background: rgb(74 104 232 / 16%); color: var(--a300); }
+  .row .ico svg { width: 54px; height: 54px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .row h3 { margin: 0 0 8px; align-self: end; font-family: "Funnel Display"; font-weight: 600; font-size: 52px; letter-spacing: -0.02em; color: #f3f3f5; }
+  .row p { margin: 0; align-self: start; font-size: 30px; color: var(--n400); }
+  .tall .row h3 { font-size: 50px; }
+  .tall .row p { font-size: 30px; }
+
+  /* ---------- end card ---------- */
+  .end { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .tall .end { bottom: 260px; }
+  .end > * { opacity: 0; }
+  .end img { width: 156px; height: 156px; border-radius: 36px; box-shadow: 0 30px 80px rgb(74 104 232 / 38%); }
+  .end h2 { margin: 44px 0 0; font-family: "Funnel Display"; font-weight: 650; font-size: 124px; letter-spacing: -0.04em; color: #f6f6f8; line-height: 1; }
+  .end .tag { margin-top: 24px; font-size: 44px; color: var(--n300); letter-spacing: -0.01em; }
+  .end .cta { margin-top: 58px; display: flex; align-items: center; gap: 16px; padding: 22px 38px 22px 32px; border-radius: 999px;
+    background: linear-gradient(#5574ee, #3858e0); color: #fff; font-size: 34px; font-weight: 600; letter-spacing: -0.01em;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 12%) inset, 0 24px 60px rgb(74 104 232 / 40%); }
+  .end .cta svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .end .fine { margin-top: 26px; font-size: 26px; color: var(--n500); }
+  .end .by { position: absolute; bottom: 58px; font-size: 24px; color: var(--n500); }
+  .end .by b { color: var(--n300); font-weight: 600; }
+  .tall .end h2 { font-size: 108px; }
+  .tall .end .tag { font-size: 46px; }
+  .tall .end .cta { font-size: 38px; }
+  .tall .end .fine { font-size: 30px; }
+  .tall .end .by { position: static; margin-top: 80px; font-size: 28px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="glow g1" id="g1"></div><div class="glow g2" id="g2"></div><div class="dots"></div>
+
+  <div class="caps" id="caps"></div>
+
+  <div class="vp">
+    <div class="composer" id="composer"><div class="cbox" id="cbox">
+      <div class="c-top">
+        <span class="tab on" id="tabA">Checkout refactor</span><span class="tab" id="tabB">New chat</span>
+        <span class="timer" id="timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="clock">00:00</span></span>
+      </div>
+      <div class="c-body" id="cbody"><div class="slide" id="slide"></div></div>
+      <div class="c-foot">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M21 11.5 12.6 20a5.4 5.4 0 0 1-7.6-7.6l8.5-8.5a3.6 3.6 0 0 1 5.1 5.1l-8.5 8.5a1.8 1.8 0 0 1-2.5-2.5l7.8-7.8"/></svg>
+        <span class="send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>
+      </div>
+    </div></div>
+
+    <div class="bigkeys" id="bigkeys">
+      <span class="kc" id="kCtrl">Ctrl</span><span class="plus">+</span>
+      <span class="kc" id="kAlt">Alt</span><span class="plus">+</span>
+      <span class="kc" id="kV">V</span>
+    </div>
+
+    <div class="cam" id="cam">
+      <div class="winpos" id="winpos">
+        <div class="win" id="win">
+          <div class="titlebar"><img src="/assets/logo.png" alt=""><span>PromptRecovery</span>
+            <span class="ctl"><span><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></span><span><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg></span><span><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0 0 10"/></svg></span></span>
+          </div>
+          <iframe id="app" src="/ui/index.html"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="priv" id="priv">
+      <div class="row"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+        <h3>Stays on your PC</h3><p>No server, no account, no telemetry.</p></div>
+      <div class="row"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3>Encrypted</h3><p>Locked to your Windows account.</p></div>
+      <div class="row"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></div>
+        <h3>Clears on shutdown</h3><p>Like Win+V. What you pin stays.</p></div>
+    </div>
+  </div>
+
+  <div class="end" id="end">
+    <img src="/assets/logo.png" alt="">
+    <h2>PromptRecovery</h2>
+    <div class="tag">Win+V for your prompts.</div>
+    <div class="cta"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>promptrecovery.vercel.app</div>
+    <div class="fine">Free · Windows 10 &amp; 11</div>
+    <div class="by">made by <b>Coleoni</b></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const qs = new URLSearchParams(location.search);
+  const tall = qs.get('format') === 'tall';
+  const stage = document.getElementById('stage');
+  stage.classList.add(tall ? 'tall' : 'wide');
+  const $ = (id) => document.getElementById(id);
+  window.DURATION = 29;
+
+  // ---------- timeline ----------
+  // Every animation is created paused and driven by seek(t), so a frame depends only on its time.
+  // Animations on the same element must be created in time order: the first one fills backwards.
+  const anims = [], tracks = [], actions = [];
+  const seen = new WeakSet();
+  const EASE = 'cubic-bezier(.2,.8,.2,1)', OUT = 'cubic-bezier(.4,0,.2,1)', SPRING = 'cubic-bezier(.2,1.18,.3,1)', MOVE = 'cubic-bezier(.65,0,.35,1)';
+  function A(el, frames, start, dur, easing = EASE) {
+    const first = !seen.has(el); seen.add(el);
+    const a = el.animate(frames, { duration: dur * 1000, delay: start * 1000, easing, fill: first ? 'both' : 'forwards' });
+    a.pause(); anims.push(a); return a;
+  }
+  const at = (t, fn) => actions.push({ t, fn, done: false });
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+
+  // ---------- keycap press ----------
+  const UP = { transform: 'none', boxShadow: '0 7px 0 #0d0e10, 0 14px 30px rgb(0 0 0 / 40%)', background: 'linear-gradient(#34363c, #2a2c31)', color: '#e9e9ec', borderColor: '#45474e' };
+  const DOWN = { transform: 'translateY(6px)', boxShadow: '0 1px 0 #0d0e10, 0 4px 10px rgb(0 0 0 / 40%)', background: 'linear-gradient(#4a68e8, #3858e0)', color: '#ffffff', borderColor: '#5d7af0' };
+  const press = (el, t, hold = 0.12) => {
+    const d = 0.06 + hold + 0.1;
+    A(el, [{ ...UP, offset: 0 }, { ...DOWN, offset: 0.06 / d }, { ...DOWN, offset: (0.06 + hold) / d }, { ...UP, offset: 1 }], t - 0.03, d, 'linear');
+  };
+
+  // ---------- captions ----------
+  // Words rise in one by one. {word} = red, [word] = blue, "/" = line break, "|" = the words after it wait for o.then.
+  function cap(t0, t1, text, o = {}) {
+    const el = document.createElement('div'); el.className = 'cap';
+    const ci = document.createElement('div'); el.appendChild(ci);
+    const h = document.createElement('h1'); ci.appendChild(h);
+    let i = 0, base = t0;
+    for (const tok of text.split(' ')) {
+      if (tok === '|') { base = o.then; i = 0; continue; }
+      if (tok === '/') { h.appendChild(document.createElement('br')); continue; }
+      const w = document.createElement('span'); w.className = 'w';
+      const wi = document.createElement('span'); wi.className = 'wi';
+      const m = tok.match(/^([[{])(.+?)[\]}](.*)$/);
+      if (m) {
+        const s = document.createElement('span'); s.className = m[1] === '{' ? 'red' : 'acc'; s.textContent = m[2];
+        wi.append(s, m[3]);
+      } else wi.textContent = tok;
+      w.appendChild(wi); h.append(w, ' ');
+      A(wi, [{ transform: 'translateY(108%)' }, { transform: 'none' }], base + i * 0.055, 0.62, EASE);
+      i++;
+    }
+    if (o.keys) {
+      const row = document.createElement('div'); row.className = 'keys';
+      const caps = o.keys.map((k) => { const s = document.createElement('span'); s.className = 'kc'; s.textContent = k; row.appendChild(s); return s; });
+      ci.appendChild(row);
+      A(row, [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], t0 + 0.3, 0.45);
+      for (const [t, which] of o.presses || []) which.forEach((j) => press(caps[j], t));
+    }
+    $('caps').appendChild(el);
+    A(ci, [{ opacity: 1, transform: 'none', filter: 'blur(0px)' }, { opacity: 0, transform: 'translateY(-18px)', filter: 'blur(6px)' }], t1, 0.34, OUT);
+  }
+  const P = (t, k) => [t, k];
+  cap(0.1, 3.5, '20 minutes / on one prompt.');
+  cap(3.7, 6.35, 'One chat / switch later… / | {Gone.}', { then: 5.3 });
+  cap(6.55, 8.45, 'Press [Ctrl+Alt+V].');
+  cap(8.62, 10.9, 'It kept every word.');
+  cap(11.05, 13.62, 'Every version, too.', { keys: ['Alt', '←', '→'],
+    presses: [P(11.75, [0, 1]), P(12.1, [0, 1]), P(12.45, [0, 1]), P(12.85, [0, 2]), P(13.1, [0, 2]), P(13.35, [0, 2])] });
+  cap(13.8, 16.55, 'Enter pastes it back.', { keys: ['↵'], presses: [P(14.45, [0])] });
+  cap(16.75, 19.3, 'Search all of it.');
+  cap(19.45, 22.1, 'Plus everything / you copy.');
+  cap(22.3, 24.95, 'Private by design.');
+
+  // ---------- background drift ----------
+  A($('g1'), [{ transform: 'translate(0,0) scale(1)' }, { transform: tall ? 'translate(0,-160px) scale(1.1)' : 'translate(-160px,40px) scale(1.1)' }], 0, 29, 'ease-in-out');
+  A($('g2'), [{ transform: 'translate(0,0)' }, { transform: 'translate(220px,-120px)' }], 0, 29, 'ease-in-out');
+
+  // ---------- the lost prompt ----------
+  const TEXT = () => $('app').contentWindow.PROMO_TEXT || '';
+  const comp = $('composer'), cbox = $('cbox'), slide = $('slide');
+  A(comp, [{ opacity: 1, transform: 'none', filter: 'blur(0px)' }, { opacity: 0.25, transform: 'scale(.93)', filter: 'blur(3px)' }], 6.45, 0.5, OUT);
+  A(comp, [{ opacity: 0.25, transform: 'scale(.93)', filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }], 14.72, 0.4);
+  A(comp, [{ opacity: 1, transform: 'none', filter: 'blur(0px)' }, { opacity: 0, transform: 'translateY(30px) scale(.96)', filter: 'blur(0px)' }], 16.6, 0.35, OUT);
+  // the box shakes when it comes back empty
+  A(cbox, [{ transform: 'none' }, { transform: 'translateX(-14px)' }, { transform: 'translateX(12px)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], 5.3, 0.45, 'linear');
+  A($('timer'), [{ opacity: 1 }, { opacity: 0 }], 3.6, 0.2, OUT);
+  // switching chats: the text slides out, a new chat slides in, and back
+  A(slide, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-60px)' }], 3.65, 0.22, OUT);
+  A(slide, [{ opacity: 0, transform: 'translateX(60px)' }, { opacity: 1, transform: 'none' }], 3.9, 0.25);
+  A(slide, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(60px)' }], 4.75, 0.22, OUT);
+  A(slide, [{ opacity: 0, transform: 'translateX(-60px)' }, { opacity: 1, transform: 'none' }], 5.0, 0.25);
+
+  const caret = (t, solid) => (solid || Math.floor(t * 2.4) % 2 === 0) ? '<span class="caret"></span>' : '';
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const EMPTY = (t) => caret(t) + '<span class="ph">Write a message…</span>';
+  let lastSlide = '', lastTab = '', lastClock = '';
+  tracks.push((t) => {
+    const full = TEXT();
+    let html, tab = 'A', clock = lastClock;
+    if (t < 3.87) {
+      const p = clamp((t - 0.35) / 2.9);
+      html = esc(full.slice(0, Math.round(p * full.length))) + caret(t, p > 0 && p < 1);
+      const secs = Math.round(Math.pow(p, 0.8) * 1188);
+      clock = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+    } else if (t < 4.97) {
+      tab = 'B'; html = EMPTY(t);
+    } else if (t < 14.95) {
+      html = EMPTY(t);
+    } else {
+      const k = clamp((t - 15.1) / 1.2);
+      html = `<span class="restored" style="background:rgb(74 104 232 / ${Math.round((1 - k) * 34)}%)">${esc(full)}</span>` + caret(t);
+    }
+    if (html !== lastSlide) { slide.innerHTML = html; lastSlide = html; }
+    if (tab !== lastTab) { $('tabA').classList.toggle('on', tab === 'A'); $('tabB').classList.toggle('on', tab === 'B'); lastTab = tab; }
+    if (clock !== lastClock) { $('clock').textContent = clock; lastClock = clock; }
+  });
+
+  // ---------- the shortcut ----------
+  const bk = $('bigkeys');
+  A(bk, [{ opacity: 0, transform: 'translateY(40px) scale(.94)' }, { opacity: 1, transform: 'none' }], 6.65, 0.5);
+  A(bk, [{ opacity: 1, transform: 'none', filter: 'blur(0px)' }, { opacity: 0, transform: 'scale(1.08)', filter: 'blur(10px)' }], 7.85, 0.3, OUT);
+  [['kCtrl', 7.2], ['kAlt', 7.35], ['kV', 7.5]].forEach(([id, t]) => press($(id), t, 7.78 - t));
+
+  // ---------- the app window and its camera ----------
+  // The window sits centred on the focus point; the camera scales and pans so a part of the app fills the area.
+  const VP = tall ? { w: 1080, h: 780 } : { w: 1110, h: 1080 };   // usable size, without the faded edges
+  const FC = tall ? { x: 540, y: 460 } : { x: 665, y: 540 };      // focus point, in the action area
+  const BX = FC.x - 550, BY = FC.y - 367;
+  Object.assign($('winpos').style, { left: BX + 'px', top: BY + 'px' });
+  const view = (r, fit) => {
+    const z = Math.min(VP.w * fit / r.w, VP.h * fit / r.h);
+    const X = BX + r.x + r.w / 2, Y = BY + 34 + r.y + r.h / 2;
+    return { transform: `translate(${(FC.x - z * X).toFixed(2)}px, ${(FC.y - z * Y).toFixed(2)}px) scale(${z.toFixed(4)})` };
+  };
+  // regions of the app, in its own pixels (1100 x 700)
+  const V = {
+    full: view({ x: 0, y: -34, w: 1100, h: 734 }, 0.9),
+    detail: tall ? view({ x: 467, y: 75, w: 608, h: 400 }, 0.94) : view({ x: 455, y: 65, w: 632, h: 592 }, 0.95),
+    versions: view({ x: 467, y: 128, w: 608, h: 300 }, tall ? 0.96 : 1.0),
+    paste: tall ? view({ x: 455, y: 300, w: 632, h: 360 }, 0.94) : view({ x: 455, y: 65, w: 632, h: 592 }, 0.95),
+    search: tall ? view({ x: 8, y: 4, w: 600, h: 420 }, 0.95) : view({ x: 8, y: 4, w: 760, h: 430 }, 0.95),
+    clips: tall ? view({ x: 8, y: 100, w: 450, h: 520 }, 0.95) : view({ x: 8, y: 58, w: 1088, h: 604 }, 0.97),
+    image: tall ? view({ x: 455, y: 120, w: 632, h: 420 }, 0.96) : view({ x: 455, y: 65, w: 632, h: 592 }, 0.9)
+  };
+  const cam = $('cam');
+  const camTo = (a, b, t, d = 0.8) => A(cam, [a, b], t, d, MOVE);
+  camTo(V.full, V.detail, 8.75, 0.95);
+  camTo(V.detail, V.versions, 11.0, 0.7);
+  camTo(V.versions, V.paste, 13.75, 0.6);
+  camTo(V.paste, V.full, 15.6, 0.01);
+  camTo(V.full, V.search, 17.3, 0.75);
+  camTo(V.search, V.clips, 19.4, 0.8);
+  camTo(V.clips, V.image, 20.95, 1.15);
+
+  const win = $('win');
+  A(win, [{ opacity: 0, transform: 'translateY(30px) scale(.62)', filter: 'blur(14px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }], 7.9, 0.7, SPRING);
+  A(win, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(12px) scale(.97)' }], 14.7, 0.22, OUT);
+  A(win, [{ opacity: 0, transform: 'translateY(24px) scale(.96)' }, { opacity: 1, transform: 'none' }], 16.8, 0.45);
+  A(win, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(16px) scale(.96)' }], 22.15, 0.3, OUT);
+
+  // ---------- what happens inside the app ----------
+  const doc = () => $('app').contentDocument;
+  const key = (k, o = {}) => doc().dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }));
+  const typeQuery = (v) => { const q = doc().getElementById('q'); q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); };
+  const pasteBtn = (on) => { const b = doc().querySelector('[data-act="paste"]'); if (b) { b.style.filter = on ? 'brightness(1.3)' : ''; b.style.transform = on ? 'scale(.97)' : ''; } };
+  [11.75, 12.1, 12.45].forEach((t) => at(t, () => key('ArrowLeft', { altKey: true })));
+  [12.85, 13.1, 13.35].forEach((t) => at(t, () => key('ArrowRight', { altKey: true })));
+  at(14.45, () => pasteBtn(true));
+  at(14.68, () => pasteBtn(false));
+  'webhook'.split('').forEach((_, i) => at(17.75 + i * 0.09, () => typeQuery('webhook'.slice(0, i + 1))));
+  at(19.4, () => typeQuery(''));
+  at(19.75, () => doc().querySelector('.tab[data-tab="clips"]').click());
+  [20.35, 20.85].forEach((t) => at(t, () => key('ArrowDown')));
+
+  // ---------- privacy ----------
+  [...$('priv').children].forEach((c, i) => {
+    A(c, [{ opacity: 0, transform: 'translateY(44px) scale(.97)' }, { opacity: 1, transform: 'none' }], 22.55 + i * 0.13, 0.65, EASE);
+    A(c, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-20px)' }], 24.85 + i * 0.04, 0.32, OUT);
+  });
+
+  // ---------- end card ----------
+  const end = [...$('end').children];
+  A(end[0], [{ opacity: 0, transform: 'scale(.55) rotate(-10deg)' }, { opacity: 1, transform: 'none' }], 25.15, 0.75, SPRING);
+  const rise = (el, t, y) => A(el, [{ opacity: 0, transform: `translateY(${y}px)`, filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }], t, 0.65);
+  rise(end[1], 25.4, 34); rise(end[2], 25.6, 24); rise(end[3], 25.85, 20); rise(end[4], 26.05, 14); rise(end[5], 26.25, 10);
+
+  // ---------- seek ----------
+  window.seek = (t) => {
+    for (const a of actions) if (!a.done && a.t <= t) { a.done = true; try { a.fn(); } catch (e) { console.error(e); } }
+    for (const a of anims) a.currentTime = t * 1000;
+    for (const f of tracks) f(t);
+  };
+
+  // Ready once the fonts are in and the app has drawn the sample data; then open the Paddle prompt.
+  const iframe = $('app');
+  async function boot() {
+    await document.fonts.ready;
+    await new Promise((r) => { if (iframe.contentDocument?.readyState === 'complete') r(); else iframe.addEventListener('load', r, { once: true }); });
+    const d = doc();
+    for (let i = 0; i < 100 && !d.querySelector('.item[data-id="p1"]'); i++) await new Promise((r) => setTimeout(r, 50));
+    d.querySelector('.item[data-id="p1"]').click();
+    for (let i = 0; i < 100 && !d.querySelector('#vr'); i++) await new Promise((r) => setTimeout(r, 50));
+    await d.fonts.ready;
+    // The chat box keeps the height of the full prompt, so it comes back visibly empty; centre it on the focus point.
+    slide.textContent = TEXT();
+    $('cbody').style.height = $('cbody').offsetHeight + 'px';
+    comp.style.top = Math.round(FC.y - comp.offsetHeight / 2) + 'px';
+    window.seek(0);
+    window.stageReady = true;
+    if (qs.has('play')) {
+      const t0 = performance.now();
+      const loop = () => { const t = (performance.now() - t0) / 1000; window.seek(t % window.DURATION); requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+    }
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
