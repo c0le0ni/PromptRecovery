@@ -13,6 +13,9 @@
     <RootNamespace>PromptRecovery</RootNamespace>
     <Version>0.2.0</Version>
     <Product>PromptRecovery</Product>
+    <Company>Coleoni</Company>
+    <Authors>Coleoni</Authors>
+    <Copyright>Copyright (c) 2026 Coleoni. MIT with the Commons Clause.</Copyright>
     <Description>Keeps every prompt you write in AI apps, so you never lose one again.</Description>
     <ApplicationIcon Condition="Exists('assets\app.ico')">assets\app.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

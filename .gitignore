@@ -5,3 +5,9 @@ dist/
 .vs/
 *.log
 store.dat
+promo/node_modules/
+promo/out/
+release/
+site/download/*.exe
+.vercel/
+.env*

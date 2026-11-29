@@ -48,12 +48,20 @@ namespace PromptRecovery
                 return;
             }
 
-            // Another data folder (PROMPTRECOVERY_HOME) = another instance, so a demo never touches the real one.
-            string user = Environment.UserName;
-            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PROMPTRECOVERY_HOME")))
-                user += "." + Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(Settings.Dir.ToLowerInvariant()))).Substring(0, 8);
-            using var mutex = new Mutex(true, "PromptRecovery.Single." + user, out bool first);
-            var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, "PromptRecovery.Show." + user);
+            System.Windows.Forms.Application.SetHighDpiMode(System.Windows.Forms.HighDpiMode.PerMonitorV2);
+            System.Windows.Forms.Application.EnableVisualStyles();
+            System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);
+
+            if (args.Length >= 1 && args[0] == "--uninstall")
+            {
+                Install.Uninstall(args.Contains("--quiet"));
+                return;
+            }
+            // Opened from Downloads: installs itself and hands over to the installed copy.
+            if (Install.ShouldInstall(args) && Install.Run()) return;
+
+            using var mutex = new Mutex(true, "PromptRecovery.Single." + InstanceId, out bool first);
+            var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, "PromptRecovery.Show." + InstanceId);
             if (!first)
             {
                 showEvent.Set(); // already running: just opens the window
@@ -61,11 +69,21 @@ namespace PromptRecovery
             }
 
             TrayApp.StartPaused = args.Contains("--paused");
-            System.Windows.Forms.Application.SetHighDpiMode(System.Windows.Forms.HighDpiMode.PerMonitorV2);
-            System.Windows.Forms.Application.EnableVisualStyles();
-            System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);
+            TrayApp.Welcome = args.Contains("--welcome");
             System.Windows.Forms.Application.Run(new TrayApp(args.Contains("--tray"), showEvent));
             GC.KeepAlive(mutex);
+        }
+
+        // Another data folder (PROMPTRECOVERY_HOME) = another instance, so a demo never touches the real one.
+        public static string InstanceId
+        {
+            get
+            {
+                string user = Environment.UserName;
+                if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PROMPTRECOVERY_HOME")))
+                    user += "." + Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(Settings.Dir.ToLowerInvariant()))).Substring(0, 8);
+                return user;
+            }
         }
     }
 }

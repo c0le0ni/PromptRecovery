@@ -48,6 +48,7 @@ namespace PromptRecovery
         long _ignoreClipUntil;
         public string HotkeyText = "";
         public static bool StartPaused; // --paused
+        public static bool Welcome;     // --welcome: first run after installing
         public readonly Icon IconOn, IconPaused;
         ToolStripMenuItem _miPause, _miWipe, _miStartup, _miClip;
 
@@ -95,6 +96,14 @@ namespace PromptRecovery
             }) { IsBackground = true };
             t.Start();
 
+            // The installer and the uninstaller ask the running copy to quit, so its .exe can be replaced.
+            var quitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, "PromptRecovery.Quit." + Program.InstanceId);
+            new Thread(() =>
+            {
+                quitEvent.WaitOne();
+                try { _form.BeginInvoke(new Action(Quit)); } catch { }
+            }) { IsBackground = true }.Start();
+
             // Screenshot mode (--shot) records nothing: only shows the data already in the folder.
             if (PromptRecovery.MainForm.ShotFile == null) Capture.Start();
             if (StartPaused) SetPaused(true);
@@ -103,6 +112,8 @@ namespace PromptRecovery
                 _tray.ShowBalloonTip(3000, "PromptRecovery is recording", "Open it with " + HotkeyText + " or by clicking the icon.", ToolTipIcon.Info);
             else
                 ShowMain();
+            if (Welcome)
+                _tray.ShowBalloonTip(6000, "PromptRecovery is installed", "It starts with Windows and lives here, next to the clock. Open it anytime with " + HotkeyText + ".", ToolTipIcon.Info);
         }
 
         void RegisterHotkey()
@@ -172,14 +183,14 @@ namespace PromptRecovery
         public static bool IsStartup()
         {
             using var k = Registry.CurrentUser.OpenSubKey(RunKey);
-            return k?.GetValue("PromptRecovery") != null;
+            return k?.GetValue(Install.RunValue) != null;
         }
 
-        public static void SetStartup(bool on)
+        public static void SetStartup(bool on, string exe = null)
         {
             using var k = Registry.CurrentUser.CreateSubKey(RunKey);
-            if (on) k.SetValue("PromptRecovery", "\"" + Environment.ProcessPath + "\" --tray");
-            else k.DeleteValue("PromptRecovery", false);
+            if (on) k.SetValue(Install.RunValue, "\"" + (exe ?? Environment.ProcessPath) + "\" --tray");
+            else k.DeleteValue(Install.RunValue, false);
         }
 
         public void OpenSettings()
