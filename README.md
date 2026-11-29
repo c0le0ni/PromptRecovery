@@ -9,6 +9,8 @@ so you never lose that long text that vanished from the input box again.
 
 Windows 10 and 11 · runs only on your PC · nothing leaves your machine
 
+**[⬇ Download for Windows](https://promptrecovery.vercel.app)** · free · no install steps, no account
+
 </div>
 
 <br>
@@ -88,12 +90,16 @@ An app that reads what you type has to earn your trust. So:
 
 ## Install
 
-Requires the [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0) and WebView2, which ships with Windows 11
-(on Windows 10, install the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)).
+Download `PromptRecovery.exe` from **[promptrecovery.vercel.app](https://promptrecovery.vercel.app)** and open it.
+There's no need to build anything or install .NET: it's all inside the file.
 
-1. Download `PromptRecovery.exe` from [Releases](../../releases), or build it (see below).
-2. Put it in a permanent folder, for example `C:\Tools\PromptRecovery\`, and run it.
-3. In Settings (the gear), turn on **Start with Windows**.
+- It installs itself for your user, without admin rights, in `%LOCALAPPDATA%\Programs\PromptRecovery`,
+  adds itself to the Start menu and starts with Windows.
+- The `.exe` isn't code-signed yet, so Windows may say it protected your PC: click **More info**, then **Run anyway**.
+  The site shows the file's SHA-256 if you want to check it.
+- WebView2 ships with Windows 11. On Windows 10, install the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if it asks.
+- To update, download the new version and open it. It replaces the old one and keeps your history.
+- To remove it, go to Settings → Apps → Installed apps → PromptRecovery. It asks whether to delete your history too.
 
 It lives in the tray icon next to the clock. Click it or press Ctrl+Alt+V to open.
 
@@ -120,10 +126,28 @@ In Settings, **Apps, browsers and terminals** opens `settings.json`. Save it and
 Requires the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0).
 
 ```powershell
-dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
+.\publish.ps1
 ```
 
-You get a single `dist\PromptRecovery.exe`, with the interface inside.
+You get `release\PromptRecovery.exe`: one self-contained file (about 66 MB) with .NET and the interface inside.
+The script runs the tests on it and copies it to `site\download\`, ready to deploy.
+
+Opened with a double-click, that `.exe` installs itself (see `Install.cs`). Started with any option,
+or from a normal `dotnet build` in `bin\`, it just runs where it is.
+
+### Website and download
+
+`site/` is the landing page at [promptrecovery.vercel.app](https://promptrecovery.vercel.app), plain HTML with no build step.
+To publish a new version:
+
+```powershell
+.\publish.ps1
+cd site
+vercel deploy --prod
+```
+
+The page reads the version, size and SHA-256 from `site\download\latest.json`, which `publish.ps1` writes.
+The promo videos come from `promo/` (see its README).
 
 ### Code layout
 
@@ -132,6 +156,7 @@ You get a single `dist\PromptRecovery.exe`, with the interface inside.
 | `Capture.cs` | Reads the focused field (UI Automation) every 400 ms, only in listed apps, and the Claude Code box in terminals |
 | `Store.cs` | Splits into prompts and versions, keeps the clipboard, saves encrypted |
 | `TrayApp.cs` | Tray icon, global shortcut, clipboard, pasting into the previous app |
+| `Install.cs` | Installs itself per user on first run, Start menu, Settings > Apps entry, uninstall |
 | `MainForm.cs` | Window that hosts the interface (WebView2) and talks to it through messages; serves app icons |
 | `ui/` | The interface: plain HTML, CSS and JS, no build step. Embedded in the `.exe` |
 | `Brand.cs` | The app icon, drawn in code |
@@ -157,7 +182,9 @@ $env:PROMPTRECOVERY_HOME = "$env:TEMP\pr-demo"
 | `--seed-demo` | Creates sample prompts and copies |
 | `--shot <file.png> [js]` | Opens, runs the JS and saves a screenshot of the window (makes the images in this README) |
 | `--make-icon <folder>` | Writes `app.ico` and `logo.png` |
+| `--uninstall [--quiet]` | Removes the app (what Settings > Apps runs) |
 | `PROMPTRECOVERY_HOME` | Environment variable that changes the data folder |
+| `PROMPTRECOVERY_INSTALL_DIR` | Installs to another folder under test names, to try the installer without touching a real install |
 
 ## Known limits
 
@@ -165,6 +192,12 @@ $env:PROMPTRECOVERY_HOME = "$env:TEMP\pr-demo"
 - Reads apps that expose their text through Windows accessibility. The listed apps do; an app that doesn't is left out (its Ctrl+C is still saved).
 - In terminals, it understands the Claude Code box and CLIs that draw their box the same way. A plain shell prompt isn't saved.
 - If the target app runs as administrator and PromptRecovery doesn't, Windows blocks pasting into it. Use Shift+Enter and paste with Ctrl+V.
+
+## License
+
+Free to use, at home or at work. The code is under the [MIT license with the Commons Clause](LICENSE):
+you can read it, change it and share it, but you can't sell it, or sell a service built on it.
+Because of that one condition it's source-available rather than open source in the OSI sense.
 
 ## Credits
 
